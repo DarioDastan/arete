@@ -39,6 +39,27 @@ private struct DebugStartScreen: View {
             NavigationStack {
                 ExerciseLibraryView(userId: nil, purpose: .pick) { _ in }
             }.tint(AppColors.textHigh)
+        case "activeSession":
+            ActiveSessionView(userId: UUID(), template: WorkoutTemplate(
+                id: UUID(), name: "Push Day", position: 0,
+                exercises: [
+                    Exercise(name: "Barbell Bench Press", type: .weightReps, muscles: ["Chest", "Triceps", "Shoulders"]),
+                    Exercise(name: "Overhead Press", type: .weightReps, muscles: ["Shoulders", "Triceps"]),
+                    Exercise(name: "Pull-up", type: .bodyweight, muscles: ["Lats", "Biceps"]),
+                    Exercise(name: "Plank", type: .time, muscles: ["Abs"]),
+                ]
+            ))
+        case "summary":
+            NavigationStack {
+                PostSessionSummaryView(summary: SessionSummary(
+                    templateName: "Push Day", totalVolumeKg: 4820, exerciseCount: 4, setCount: 12,
+                    improvements: [
+                        ("Barbell Bench Press", "+2.5 kg top set"),
+                        ("Overhead Press", "+3 reps"),
+                        ("Pull-up", "+1 set"),
+                    ]
+                ), onDone: {})
+            }.tint(AppColors.textHigh)
         default:
             Text("Unknown debug screen: \(name)")
         }

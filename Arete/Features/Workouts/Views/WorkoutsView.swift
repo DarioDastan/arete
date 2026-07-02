@@ -1,23 +1,12 @@
 import SwiftUI
 
-/// The user's workout templates: create, edit, reorder, delete.
+/// The user's workout templates: open (→ detail), create, reorder, delete.
 struct WorkoutsView: View {
     @State private var vm: WorkoutsViewModel
-    @State private var route: BuilderRoute?
+    @State private var showingCreate = false
 
     init(userId: UUID) {
         _vm = State(initialValue: WorkoutsViewModel(userId: userId))
-    }
-
-    enum BuilderRoute: Identifiable {
-        case create
-        case edit(WorkoutTemplate)
-        var id: String {
-            switch self {
-            case .create: return "create"
-            case .edit(let t): return t.id.uuidString
-            }
-        }
     }
 
     var body: some View {
@@ -40,7 +29,7 @@ struct WorkoutsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button { route = .create } label: {
+                Button { showingCreate = true } label: {
                     Image(systemName: "plus").font(.system(size: 17, weight: .semibold))
                 }
                 .foregroundStyle(AppColors.textHigh)
@@ -54,8 +43,10 @@ struct WorkoutsView: View {
                 }
             }
         }
-        .sheet(item: $route) { route in
-            builder(for: route)
+        .sheet(isPresented: $showingCreate) {
+            CreateWorkoutView(userId: vm.userId, existing: nil, nextPosition: vm.nextPosition) {
+                Task { await vm.load() }
+            }
         }
         .task {
             if !vm.hasLoaded { await vm.load() }
@@ -65,10 +56,13 @@ struct WorkoutsView: View {
     private var list: some View {
         List {
             ForEach(vm.templates) { template in
-                Button { route = .edit(template) } label: {
+                NavigationLink {
+                    WorkoutDetailView(userId: vm.userId, template: template) {
+                        Task { await vm.load() }
+                    }
+                } label: {
                     WorkoutRow(template: template)
                 }
-                .buttonStyle(.plain)
                 .listRowBackground(Color.clear)
                 .listRowSeparatorTint(AppColors.hairline)
                 .listRowInsets(EdgeInsets(top: 4, leading: 24, bottom: 4, trailing: 24))
@@ -90,7 +84,7 @@ struct WorkoutsView: View {
                 .font(AppFont.body(14))
                 .foregroundStyle(AppColors.textLow)
                 .multilineTextAlignment(.center)
-            PrimaryButton(title: "Create a workout") { route = .create }
+            PrimaryButton(title: "Create a workout") { showingCreate = true }
                 .frame(maxWidth: 260)
                 .padding(.top, 6)
             Spacer()
@@ -98,20 +92,6 @@ struct WorkoutsView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.horizontal, 24)
-    }
-
-    @ViewBuilder
-    private func builder(for route: BuilderRoute) -> some View {
-        switch route {
-        case .create:
-            CreateWorkoutView(userId: vm.userId, existing: nil, nextPosition: vm.nextPosition) {
-                Task { await vm.load() }
-            }
-        case .edit(let template):
-            CreateWorkoutView(userId: vm.userId, existing: template, nextPosition: vm.nextPosition) {
-                Task { await vm.load() }
-            }
-        }
     }
 }
 
@@ -131,9 +111,6 @@ private struct WorkoutRow: View {
                     .lineLimit(1)
             }
             Spacer(minLength: 0)
-            Image(systemName: "chevron.right")
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(AppColors.hairline)
         }
         .padding(.vertical, 12)
         .contentShape(Rectangle())
