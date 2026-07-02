@@ -24,6 +24,18 @@ enum ExerciseLibrary {
         Exercise(name: "Decline Push-up", type: .bodyweight, muscles: ["Chest", "Shoulders"]),
         Exercise(name: "Chest Dip", type: .bodyweight, muscles: ["Chest", "Triceps"]),
         Exercise(name: "Svend Press", type: .weightReps, muscles: ["Chest"]),
+        Exercise(name: "Smith Machine Bench Press", type: .weightReps, muscles: ["Chest", "Triceps", "Shoulders"]),
+        Exercise(name: "Incline Machine Press", type: .weightReps, muscles: ["Chest", "Shoulders", "Triceps"]),
+        Exercise(name: "Low-to-High Cable Fly", type: .weightReps, muscles: ["Chest"]),
+        Exercise(name: "High-to-Low Cable Fly", type: .weightReps, muscles: ["Chest"]),
+        Exercise(name: "Dumbbell Pullover", type: .weightReps, muscles: ["Chest", "Lats"]),
+        Exercise(name: "Floor Press", type: .weightReps, muscles: ["Chest", "Triceps"]),
+        Exercise(name: "Machine Fly", type: .weightReps, muscles: ["Chest"]),
+        Exercise(name: "Cable Chest Press", type: .weightReps, muscles: ["Chest", "Triceps"]),
+        Exercise(name: "Weighted Push-up", type: .bodyweight, muscles: ["Chest", "Triceps", "Shoulders"]),
+        Exercise(name: "Archer Push-up", type: .bodyweight, muscles: ["Chest", "Triceps"]),
+        Exercise(name: "Deficit Push-up", type: .bodyweight, muscles: ["Chest", "Triceps"]),
+        Exercise(name: "Wide Push-up", type: .bodyweight, muscles: ["Chest", "Shoulders"]),
     ]
 
     // MARK: Back
@@ -46,6 +58,18 @@ enum ExerciseLibrary {
         Exercise(name: "Back Extension", type: .bodyweight, muscles: ["Lower Back", "Glutes", "Hamstrings"]),
         Exercise(name: "Rack Pull", type: .weightReps, muscles: ["Lower Back", "Upper Back", "Glutes"]),
         Exercise(name: "Shrug", type: .weightReps, muscles: ["Upper Back"]),
+        Exercise(name: "Sumo Deadlift", type: .weightReps, muscles: ["Glutes", "Hamstrings", "Lower Back"]),
+        Exercise(name: "Trap Bar Deadlift", type: .weightReps, muscles: ["Quads", "Glutes", "Lower Back", "Upper Back"]),
+        Exercise(name: "Meadows Row", type: .weightReps, muscles: ["Lats", "Upper Back", "Biceps"]),
+        Exercise(name: "Single-Arm Cable Row", type: .weightReps, muscles: ["Lats", "Upper Back"]),
+        Exercise(name: "Wide-Grip Pull-up", type: .bodyweight, muscles: ["Lats", "Upper Back"]),
+        Exercise(name: "Neutral-Grip Pulldown", type: .weightReps, muscles: ["Lats", "Biceps"]),
+        Exercise(name: "Machine Row", type: .weightReps, muscles: ["Upper Back", "Lats"]),
+        Exercise(name: "Good Morning", type: .weightReps, muscles: ["Hamstrings", "Lower Back", "Glutes"]),
+        Exercise(name: "Cable Pullover", type: .weightReps, muscles: ["Lats"]),
+        Exercise(name: "Renegade Row", type: .weightReps, muscles: ["Upper Back", "Lats", "Abs"]),
+        Exercise(name: "Seal Row", type: .weightReps, muscles: ["Upper Back", "Lats"]),
+        Exercise(name: "Band Pull-Apart", type: .bodyweight, muscles: ["Upper Back", "Shoulders"]),
     ]
 
     // MARK: Shoulders
@@ -63,6 +87,17 @@ enum ExerciseLibrary {
         Exercise(name: "Upright Row", type: .weightReps, muscles: ["Shoulders", "Upper Back"]),
         Exercise(name: "Landmine Press", type: .weightReps, muscles: ["Shoulders", "Triceps"]),
         Exercise(name: "Pike Push-up", type: .bodyweight, muscles: ["Shoulders", "Triceps"]),
+        Exercise(name: "Seated Barbell Press", type: .weightReps, muscles: ["Shoulders", "Triceps"]),
+        Exercise(name: "Cable Front Raise", type: .weightReps, muscles: ["Shoulders"]),
+        Exercise(name: "Machine Lateral Raise", type: .weightReps, muscles: ["Shoulders"]),
+        Exercise(name: "Cable Rear Delt Fly", type: .weightReps, muscles: ["Shoulders", "Upper Back"]),
+        Exercise(name: "Behind-the-Neck Press", type: .weightReps, muscles: ["Shoulders", "Triceps"]),
+        Exercise(name: "Z Press", type: .weightReps, muscles: ["Shoulders", "Triceps"]),
+        Exercise(name: "Bradford Press", type: .weightReps, muscles: ["Shoulders", "Triceps"]),
+        Exercise(name: "Plate Front Raise", type: .weightReps, muscles: ["Shoulders"]),
+        Exercise(name: "Cable Upright Row", type: .weightReps, muscles: ["Shoulders", "Upper Back"]),
+        Exercise(name: "Leaning Lateral Raise", type: .weightReps, muscles: ["Shoulders"]),
+        Exercise(name: "Handstand Push-up", type: .bodyweight, muscles: ["Shoulders", "Triceps"]),
     ]
 
     // MARK: Arms
@@ -88,6 +123,17 @@ enum ExerciseLibrary {
         Exercise(name: "Reverse Wrist Curl", type: .weightReps, muscles: ["Forearms"]),
         Exercise(name: "Reverse Curl", type: .weightReps, muscles: ["Forearms", "Biceps"]),
         Exercise(name: "Farmer's Carry", type: .time, muscles: ["Forearms", "Glutes"]),
+        Exercise(name: "Cable Hammer Curl", type: .weightReps, muscles: ["Biceps", "Forearms"]),
+        Exercise(name: "Zottman Curl", type: .weightReps, muscles: ["Biceps", "Forearms"]),
+        Exercise(name: "Machine Preacher Curl", type: .weightReps, muscles: ["Biceps"]),
+        Exercise(name: "21s Curl", type: .weightReps, muscles: ["Biceps"]),
+        Exercise(name: "Drag Curl", type: .weightReps, muscles: ["Biceps"]),
+        Exercise(name: "JM Press", type: .weightReps, muscles: ["Triceps"]),
+        Exercise(name: "Cable Overhead Triceps Extension", type: .weightReps, muscles: ["Triceps"]),
+        Exercise(name: "Single-Arm Triceps Pushdown", type: .weightReps, muscles: ["Triceps"]),
+        Exercise(name: "Tate Press", type: .weightReps, muscles: ["Triceps"]),
+        Exercise(name: "Diamond Push-up", type: .bodyweight, muscles: ["Triceps", "Chest"]),
+        Exercise(name: "Wrist Roller", type: .weightReps, muscles: ["Forearms"]),
     ]
 
     // MARK: Legs
@@ -113,6 +159,21 @@ enum ExerciseLibrary {
         Exercise(name: "Pistol Squat", type: .bodyweight, muscles: ["Quads", "Glutes"]),
         Exercise(name: "Bodyweight Squat", type: .bodyweight, muscles: ["Quads", "Glutes"]),
         Exercise(name: "Nordic Curl", type: .bodyweight, muscles: ["Hamstrings"]),
+        Exercise(name: "Smith Machine Squat", type: .weightReps, muscles: ["Quads", "Glutes"]),
+        Exercise(name: "Box Squat", type: .weightReps, muscles: ["Quads", "Glutes", "Hamstrings"]),
+        Exercise(name: "Zercher Squat", type: .weightReps, muscles: ["Quads", "Glutes"]),
+        Exercise(name: "Reverse Lunge", type: .weightReps, muscles: ["Quads", "Glutes", "Hamstrings"]),
+        Exercise(name: "Curtsy Lunge", type: .weightReps, muscles: ["Glutes", "Quads"]),
+        Exercise(name: "Lateral Lunge", type: .weightReps, muscles: ["Quads", "Glutes"]),
+        Exercise(name: "Single-Leg Press", type: .weightReps, muscles: ["Quads", "Glutes"]),
+        Exercise(name: "Hip Abduction Machine", type: .weightReps, muscles: ["Glutes"]),
+        Exercise(name: "Standing Hamstring Curl", type: .weightReps, muscles: ["Hamstrings"]),
+        Exercise(name: "Donkey Calf Raise", type: .weightReps, muscles: ["Calves"]),
+        Exercise(name: "Kettlebell Swing", type: .weightReps, muscles: ["Glutes", "Hamstrings"]),
+        Exercise(name: "Belt Squat", type: .weightReps, muscles: ["Quads", "Glutes"]),
+        Exercise(name: "Glute-Ham Raise", type: .bodyweight, muscles: ["Hamstrings", "Glutes"]),
+        Exercise(name: "Sissy Squat", type: .bodyweight, muscles: ["Quads"]),
+        Exercise(name: "Cossack Squat", type: .bodyweight, muscles: ["Quads", "Glutes"]),
     ]
 
     // MARK: Core
@@ -131,6 +192,19 @@ enum ExerciseLibrary {
         Exercise(name: "Dead Bug", type: .bodyweight, muscles: ["Abs"]),
         Exercise(name: "Hollow Hold", type: .time, muscles: ["Abs"]),
         Exercise(name: "Toes-to-Bar", type: .bodyweight, muscles: ["Abs"]),
+        Exercise(name: "Cable Woodchopper", type: .weightReps, muscles: ["Abs"]),
+        Exercise(name: "Pallof Press", type: .weightReps, muscles: ["Abs"]),
+        Exercise(name: "Ab Crunch Machine", type: .weightReps, muscles: ["Abs"]),
+        Exercise(name: "V-up", type: .bodyweight, muscles: ["Abs"]),
+        Exercise(name: "Reverse Crunch", type: .bodyweight, muscles: ["Abs"]),
+        Exercise(name: "Decline Sit-up", type: .bodyweight, muscles: ["Abs"]),
+        Exercise(name: "Windshield Wiper", type: .bodyweight, muscles: ["Abs"]),
+        Exercise(name: "Hanging Knee Raise", type: .bodyweight, muscles: ["Abs"]),
+        Exercise(name: "Dragon Flag", type: .bodyweight, muscles: ["Abs"]),
+        Exercise(name: "Flutter Kicks", type: .time, muscles: ["Abs"]),
+        Exercise(name: "Weighted Plank", type: .time, muscles: ["Abs"]),
+        Exercise(name: "L-Sit", type: .time, muscles: ["Abs"]),
+        Exercise(name: "Copenhagen Plank", type: .time, muscles: ["Abs"]),
     ]
 
     // MARK: Cardio
@@ -147,5 +221,16 @@ enum ExerciseLibrary {
         Exercise(name: "Burpees", type: .time, muscles: ["Cardio", "Chest"]),
         Exercise(name: "Battle Ropes", type: .time, muscles: ["Cardio", "Shoulders"]),
         Exercise(name: "Assault Bike", type: .time, muscles: ["Cardio"]),
+        Exercise(name: "Sprints", type: .time, muscles: ["Cardio"]),
+        Exercise(name: "Sled Push", type: .time, muscles: ["Cardio", "Quads"]),
+        Exercise(name: "Sled Pull", type: .time, muscles: ["Cardio"]),
+        Exercise(name: "Box Jumps", type: .time, muscles: ["Cardio", "Quads"]),
+        Exercise(name: "Jump Squats", type: .time, muscles: ["Cardio", "Quads"]),
+        Exercise(name: "Jumping Jacks", type: .time, muscles: ["Cardio"]),
+        Exercise(name: "High Knees", type: .time, muscles: ["Cardio"]),
+        Exercise(name: "Ski Erg", type: .time, muscles: ["Cardio"]),
+        Exercise(name: "Shadow Boxing", type: .time, muscles: ["Cardio"]),
+        Exercise(name: "Bear Crawl", type: .time, muscles: ["Cardio"]),
+        Exercise(name: "Stair Sprints", type: .time, muscles: ["Cardio"]),
     ]
 }

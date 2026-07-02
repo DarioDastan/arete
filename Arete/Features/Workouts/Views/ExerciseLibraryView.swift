@@ -1,10 +1,15 @@
 import SwiftUI
 
-/// Browse the exercise library: search by name, filter by muscle group.
-/// (Selecting an exercise to add to a workout, and custom exercises, come with
-/// the workout-builder step.)
+/// Browse the exercise library: search by name, filter by muscle group, and add
+/// custom exercises. (Selecting an exercise to add to a workout comes with the
+/// workout-builder step.)
 struct ExerciseLibraryView: View {
-    @State private var vm = ExerciseLibraryViewModel()
+    @State private var vm: ExerciseLibraryViewModel
+    @State private var showingAdd = false
+
+    init(userId: UUID?) {
+        _vm = State(initialValue: ExerciseLibraryViewModel(userId: userId))
+    }
 
     var body: some View {
         @Bindable var vm = vm
@@ -30,6 +35,23 @@ struct ExerciseLibraryView: View {
         .background(AppColors.bgBase.ignoresSafeArea())
         .scrollDismissesKeyboard(.interactively)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if vm.userId != nil {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { showingAdd = true } label: {
+                        Image(systemName: "plus")
+                            .font(.system(size: 17, weight: .semibold))
+                    }
+                    .foregroundStyle(AppColors.textHigh)
+                }
+            }
+        }
+        .sheet(isPresented: $showingAdd) {
+            CustomExerciseSheet { name, type, muscles in
+                await vm.addCustom(name: name, type: type, muscles: muscles)
+            }
+        }
+        .task { await vm.loadCustom() }
     }
 
     // MARK: - Sections
@@ -99,11 +121,22 @@ private struct ExerciseRow: View {
     var body: some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
-                Text(exercise.name)
-                    .font(AppFont.heading(16))
-                    .foregroundStyle(AppColors.textHigh)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
+                HStack(spacing: 8) {
+                    Text(exercise.name)
+                        .font(AppFont.heading(16))
+                        .foregroundStyle(AppColors.textHigh)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                    if exercise.isCustom {
+                        Text("CUSTOM")
+                            .font(AppFont.custom(9, .bold))
+                            .tracking(0.8)
+                            .foregroundStyle(AppColors.textLow)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .overlay(Capsule().stroke(AppColors.hairline, lineWidth: 1))
+                    }
+                }
                 Text(exercise.subtitle)
                     .font(AppFont.body(13))
                     .foregroundStyle(AppColors.textLow)
@@ -118,6 +151,6 @@ private struct ExerciseRow: View {
 }
 
 #Preview {
-    NavigationStack { ExerciseLibraryView() }
+    NavigationStack { ExerciseLibraryView(userId: nil) }
         .preferredColorScheme(.dark)
 }

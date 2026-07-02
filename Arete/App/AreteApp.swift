@@ -30,7 +30,9 @@ private struct DebugStartScreen: View {
     var body: some View {
         switch name {
         case "library":
-            NavigationStack { ExerciseLibraryView() }.tint(AppColors.textHigh)
+            NavigationStack { ExerciseLibraryView(userId: nil) }.tint(AppColors.textHigh)
+        case "customSheet":
+            CustomExerciseSheet { _, _, _ in nil }
         default:
             Text("Unknown debug screen: \(name)")
         }

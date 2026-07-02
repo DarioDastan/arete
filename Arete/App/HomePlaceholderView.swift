@@ -21,7 +21,7 @@ struct HomePlaceholderView: View {
 
                     // Temporary: reach the exercise library until the tab shell exists.
                     NavigationLink {
-                        ExerciseLibraryView()
+                        ExerciseLibraryView(userId: auth.currentUserId)
                     } label: {
                         Text("Browse exercise library")
                             .font(AppFont.heading(15))
