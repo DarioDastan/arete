@@ -72,7 +72,10 @@ struct AuthView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Kicker(text: "Arete")
+            HStack(spacing: 8) {
+                AreteMark().frame(width: 18, height: 18)
+                Kicker(text: "Arete")
+            }
             Text(vm.mode == .signIn ? "Welcome\nback." : "Lift more\nover time.")
                 .font(AppFont.display(44))
                 .foregroundStyle(AppColors.textHigh)

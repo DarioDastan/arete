@@ -37,10 +37,14 @@ struct LoadingView: View {
     var body: some View {
         ZStack {
             AppColors.bgBase.ignoresSafeArea()
-            Text("ARETE")
-                .font(AppFont.display(44))
-                .tracking(2)
-                .foregroundStyle(AppColors.textHigh)
+            VStack(spacing: 18) {
+                AreteMark()
+                    .frame(width: 72, height: 72)
+                Text("ARETE")
+                    .font(AppFont.display(28))
+                    .tracking(4)
+                    .foregroundStyle(AppColors.textHigh)
+            }
         }
     }
 }
