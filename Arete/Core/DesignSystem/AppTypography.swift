@@ -4,7 +4,8 @@ import SwiftUI
 /// Info.plist; never fetched over the network). The single `wght` axis covers
 /// Thin→ExtraBold; SwiftUI maps `Font.Weight` onto it on iOS 16+.
 enum AppFont {
-    static let family = "Sora"
+    /// Playfair Display everywhere — the whole app reads in the serif.
+    static let family = "Playfair Display"
 
     static func display(_ size: CGFloat) -> Font { custom(size, .heavy) }     // 800
     static func heading(_ size: CGFloat) -> Font { custom(size, .bold) }      // 700

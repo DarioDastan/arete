@@ -25,7 +25,7 @@ enum AppColors {
     /// Legacy solid-button fill: now the vivid accent.
     static let accent      = accentVivid
     /// Text/icon color placed ON the accent fill.
-    static let onAccent    = Color(hex: 0xF2F4FF)
+    static let onAccent    = Color(hex: 0xE5E2E3)
 }
 
 extension Color {

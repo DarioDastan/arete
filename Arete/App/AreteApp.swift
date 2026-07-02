@@ -5,6 +5,7 @@ struct AreteApp: App {
     @State private var auth = AuthController()
     @State private var subs = SubscriptionController()
 
+
     var body: some Scene {
         WindowGroup {
             Group {

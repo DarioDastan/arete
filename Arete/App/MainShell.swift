@@ -19,23 +19,23 @@ struct MainShell: View {
     var body: some View {
         if let uid = auth.currentUserId {
             TabView(selection: $tab) {
-                Tab("Home", systemImage: "house", value: 0) {
+                Tab("Home", systemImage: "house.fill", value: 0) {
                     NavigationStack { HomeTabView(userId: uid, selectedTab: $tab) }
                 }
                 Tab("Workouts", systemImage: "dumbbell", value: 1) {
                     NavigationStack { WorkoutsView(userId: uid) }
                 }
-                Tab("Progress", systemImage: "chart.xyaxis.line", value: 2) {
+                Tab("Progress", systemImage: "chart.line.uptrend.xyaxis", value: 2) {
                     NavigationStack { ProgressTabView(userId: uid) }
                 }
-                Tab("Social", systemImage: "person.2", value: 3) {
+                Tab("Social", systemImage: "person.2.fill", value: 3) {
                     NavigationStack { FeedView() }
                 }
-                Tab("Profile", systemImage: "person", value: 4) {
+                Tab("Profile", systemImage: "person.fill", value: 4) {
                     NavigationStack { ProfileTabView(userId: uid) }
                 }
             }
-            .tint(AppColors.accentSoft)
+            .tint(AppColors.textHigh)
             .minimizeTabBarOnScroll()
         } else {
             LoadingView()
