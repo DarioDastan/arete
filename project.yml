@@ -47,3 +47,18 @@ targets:
         product: Supabase
       - package: RevenueCat
         product: RevenueCat
+    scheme:
+      testTargets:
+        - AreteTests
+
+  AreteTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: AreteTests
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.dario.arete.tests
+        GENERATE_INFOPLIST_FILE: YES
+    dependencies:
+      - target: Arete

@@ -6,9 +6,34 @@ struct AreteApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView()
-                .environment(auth)
-                .preferredColorScheme(.dark)
+            Group {
+                #if DEBUG
+                if let screen = UserDefaults.standard.string(forKey: "startScreen") {
+                    DebugStartScreen(name: screen)
+                } else {
+                    RootView().environment(auth)
+                }
+                #else
+                RootView().environment(auth)
+                #endif
+            }
+            .preferredColorScheme(.dark)
         }
     }
 }
+
+#if DEBUG
+/// Opens a specific screen directly, for screenshots/manual QA. Launch with:
+/// `xcrun simctl launch <device> com.dario.arete -startScreen library`
+private struct DebugStartScreen: View {
+    let name: String
+    var body: some View {
+        switch name {
+        case "library":
+            NavigationStack { ExerciseLibraryView() }.tint(AppColors.textHigh)
+        default:
+            Text("Unknown debug screen: \(name)")
+        }
+    }
+}
+#endif

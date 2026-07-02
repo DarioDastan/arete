@@ -72,6 +72,31 @@ struct PrimaryButton: View {
     }
 }
 
+/// Pill filter chip. Selected = platinum fill / ink text; idle = surface + hairline.
+struct FilterChip: View {
+    let title: String
+    let isSelected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(title)
+                .font(AppFont.body(14))
+                .foregroundStyle(isSelected ? AppColors.bgBase : AppColors.textMid)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 9)
+                .background(
+                    isSelected ? AppColors.accent : AppColors.surface,
+                    in: Capsule()
+                )
+                .overlay(
+                    Capsule().stroke(AppColors.hairline, lineWidth: isSelected ? 0 : 1)
+                )
+        }
+        .buttonStyle(PressableButtonStyle())
+    }
+}
+
 struct PressableButtonStyle: ButtonStyle {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     func makeBody(configuration: Configuration) -> some View {
