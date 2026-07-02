@@ -8,9 +8,16 @@ struct ActiveSessionView: View {
     @State private var showingSummary = false
     @State private var confirmDiscard = false
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
 
     init(userId: UUID, template: WorkoutTemplate, onFinished: @escaping () -> Void = {}) {
         _vm = State(initialValue: ActiveSessionViewModel(userId: userId, template: template))
+        self.onFinished = onFinished
+    }
+
+    /// Resume an in-progress session from a saved draft.
+    init(draft: SessionDraft, onFinished: @escaping () -> Void = {}) {
+        _vm = State(initialValue: ActiveSessionViewModel(draft: draft))
         self.onFinished = onFinished
     }
 
@@ -47,7 +54,10 @@ struct ActiveSessionView: View {
             }
             .safeAreaInset(edge: .bottom) { finishBar }
             .confirmationDialog("Discard this workout?", isPresented: $confirmDiscard, titleVisibility: .visible) {
-                Button("Discard", role: .destructive) { dismiss() }
+                Button("Discard", role: .destructive) {
+                    vm.discardDraft()
+                    dismiss()
+                }
                 Button("Keep logging", role: .cancel) {}
             }
             .navigationDestination(isPresented: $showingSummary) {
@@ -58,7 +68,18 @@ struct ActiveSessionView: View {
                     }
                 }
             }
-            .task { await vm.loadAutofill() }
+            .task {
+                if vm.isResumed {
+                    await vm.loadBaseline()
+                } else {
+                    await vm.loadAutofill()
+                }
+                vm.persistDraft()
+            }
+            .onChange(of: vm.exercises) { _, _ in vm.persistDraft() }
+            .onChange(of: scenePhase) { _, phase in
+                if phase != .active { vm.persistDraft() }
+            }
         }
         .tint(AppColors.textHigh)
     }

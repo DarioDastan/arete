@@ -17,6 +17,8 @@ struct PostSessionSummaryView: View {
                         .foregroundStyle(AppColors.textHigh)
                 }
 
+                if summary.wasSavedOffline { offlineBanner }
+
                 volumeBlock
 
                 improvementsBlock
@@ -34,6 +36,21 @@ struct PostSessionSummaryView: View {
                 .padding(.bottom, 8)
                 .background(.ultraThinMaterial)
         }
+    }
+
+    private var offlineBanner: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "arrow.triangle.2.circlepath")
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(AppColors.textMid)
+            Text("Saved offline. This session will sync when you're back online.")
+                .font(AppFont.body(13))
+                .foregroundStyle(AppColors.textMid)
+            Spacer(minLength: 0)
+        }
+        .padding(14)
+        .background(AppColors.surface, in: RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(AppColors.hairline, lineWidth: 1))
     }
 
     private var volumeBlock: some View {

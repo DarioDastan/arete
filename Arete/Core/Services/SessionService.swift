@@ -67,6 +67,29 @@ enum SessionService {
         return sessionId
     }
 
+    // MARK: - Outbox
+
+    /// Try to send any sessions queued while offline. Stops at the first failure
+    /// (still offline) and leaves the rest queued. Returns how many synced.
+    @discardableResult
+    static func flushOutbox(userId: UUID) async -> Int {
+        var synced = 0
+        for pending in OutboxStore.pending(for: userId) {
+            do {
+                try await save(userId: pending.userId,
+                               templateId: pending.templateId,
+                               templateName: pending.templateName,
+                               totalVolumeKg: pending.totalVolumeKg,
+                               sets: pending.sets)
+                OutboxStore.remove(id: pending.id)
+                synced += 1
+            } catch {
+                break
+            }
+        }
+        return synced
+    }
+
     // MARK: - Autofill / comparison
 
     /// The most-recent prior sets for every exercise the user has logged,

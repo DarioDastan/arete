@@ -49,7 +49,7 @@ private struct DebugStartScreen: View {
                     Exercise(name: "Plank", type: .time, muscles: ["Abs"]),
                 ]
             ))
-        case "summary":
+        case "summary", "summaryOffline":
             NavigationStack {
                 PostSessionSummaryView(summary: SessionSummary(
                     templateName: "Push Day", totalVolumeKg: 4820, exerciseCount: 4, setCount: 12,
@@ -57,7 +57,8 @@ private struct DebugStartScreen: View {
                         ("Barbell Bench Press", "+2.5 kg top set"),
                         ("Overhead Press", "+3 reps"),
                         ("Pull-up", "+1 set"),
-                    ]
+                    ],
+                    wasSavedOffline: name == "summaryOffline"
                 ), onDone: {})
             }.tint(AppColors.textHigh)
         default:

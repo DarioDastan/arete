@@ -2,8 +2,8 @@ import Foundation
 
 /// One editable set row in an active session. Inputs are held as strings (in the
 /// user's display unit) and parsed/converted to canonical kg at save time.
-struct LoggedSet: Identifiable {
-    let id = UUID()
+struct LoggedSet: Identifiable, Codable, Equatable {
+    var id = UUID()
     var weightText: String = ""    // display unit
     var repsText: String = ""
     var durationText: String = ""  // seconds
@@ -11,8 +11,8 @@ struct LoggedSet: Identifiable {
 }
 
 /// An exercise being logged in an active session.
-struct SessionExercise: Identifiable {
-    let id = UUID()
+struct SessionExercise: Identifiable, Codable, Equatable {
+    var id = UUID()
     var exercise: Exercise
     var sets: [LoggedSet]
 }
@@ -25,7 +25,7 @@ struct PriorSet {
 }
 
 /// A finalized set ready to persist.
-struct SavedSet {
+struct SavedSet: Codable {
     let exerciseName: String
     let exerciseType: ExerciseType
     let muscle: String
@@ -44,4 +44,6 @@ struct SessionSummary {
     let setCount: Int
     /// (exercise name, human-readable improvement, e.g. "+5 kg").
     let improvements: [(name: String, detail: String)]
+    /// True when the save failed and the session was queued to sync later.
+    var wasSavedOffline: Bool = false
 }

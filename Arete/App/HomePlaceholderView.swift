@@ -5,6 +5,10 @@ import SwiftUI
 struct HomePlaceholderView: View {
     @Environment(AuthController.self) private var auth
 
+    @State private var draft: SessionDraft?
+    @State private var pendingCount = 0
+    @State private var resumingSession = false
+
     var body: some View {
         NavigationStack {
             ZStack {
@@ -18,6 +22,9 @@ struct HomePlaceholderView: View {
                         .font(AppFont.body(15))
                         .foregroundStyle(AppColors.textMid)
                         .multilineTextAlignment(.center)
+
+                    if draft != nil { resumeCard }
+                    if pendingCount > 0 { pendingBanner }
 
                     // Temporary entry points until the tab shell exists.
                     VStack(spacing: 12) {
@@ -41,8 +48,80 @@ struct HomePlaceholderView: View {
                 }
                 .padding(24)
             }
+            .fullScreenCover(isPresented: $resumingSession, onDismiss: refresh) {
+                if let draft {
+                    ActiveSessionView(draft: draft) { refresh() }
+                }
+            }
         }
         .tint(AppColors.textHigh)
+        .task { await load() }
+    }
+
+    // MARK: - Resume + sync
+
+    private var resumeCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Kicker(text: "Unfinished workout")
+            Text(draft?.templateName ?? "Workout")
+                .font(AppFont.heading(20))
+                .foregroundStyle(AppColors.textHigh)
+                .lineLimit(1)
+            HStack(spacing: 12) {
+                Button {
+                    resumingSession = true
+                } label: {
+                    Text("Resume")
+                        .font(AppFont.heading(15))
+                        .foregroundStyle(AppColors.bgBase)
+                        .padding(.horizontal, 22).padding(.vertical, 11)
+                        .background(AppColors.textHigh, in: Capsule())
+                }
+                .buttonStyle(PressableButtonStyle())
+
+                Button {
+                    DraftStore.clear()
+                    draft = nil
+                } label: {
+                    Text("Discard")
+                        .font(AppFont.heading(15))
+                        .foregroundStyle(AppColors.textMid)
+                        .padding(.horizontal, 20).padding(.vertical, 11)
+                        .overlay(Capsule().stroke(AppColors.hairline, lineWidth: 1))
+                }
+                .buttonStyle(PressableButtonStyle())
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(18)
+        .background(AppColors.surface, in: RoundedRectangle(cornerRadius: 14))
+        .overlay(RoundedRectangle(cornerRadius: 14).stroke(AppColors.hairline, lineWidth: 1))
+        .padding(.top, 16)
+    }
+
+    private var pendingBanner: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "arrow.triangle.2.circlepath")
+                .font(.system(size: 13, weight: .semibold))
+            Text("\(pendingCount) session\(pendingCount == 1 ? "" : "s") waiting to sync")
+                .font(AppFont.body(13))
+        }
+        .foregroundStyle(AppColors.textLow)
+        .padding(.top, 10)
+    }
+
+    private func load() async {
+        refresh()
+        if let uid = auth.currentUserId {
+            let synced = await SessionService.flushOutbox(userId: uid)
+            if synced > 0 { refresh() }
+        }
+    }
+
+    private func refresh() {
+        guard let uid = auth.currentUserId else { draft = nil; pendingCount = 0; return }
+        draft = DraftStore.load(for: uid)
+        pendingCount = OutboxStore.pending(for: uid).count
     }
 
     private func pillLabel(_ title: String) -> some View {

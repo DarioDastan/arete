@@ -21,17 +21,37 @@ final class ActiveSessionViewModel {
     private var unit: WeightUnit { UnitStore.shared.unit }
     var unitSuffix: String { unit.suffix }
 
+    /// True when this session was restored from a saved draft, so autofill
+    /// shouldn't overwrite the user's already-entered sets.
+    let isResumed: Bool
+
     init(userId: UUID, template: WorkoutTemplate) {
         self.userId = userId
         self.templateId = template.id
         self.templateName = template.name
+        self.isResumed = false
         self.exercises = template.exercises.map {
             SessionExercise(exercise: $0, sets: [LoggedSet()])
         }
     }
 
-    func loadAutofill() async {
+    /// Restore an in-progress session from a persisted draft.
+    init(draft: SessionDraft) {
+        self.userId = draft.userId
+        self.templateId = draft.templateId
+        self.templateName = draft.templateName
+        self.isResumed = true
+        self.exercises = draft.exercises
+    }
+
+    /// Load the previous occurrence of each exercise for comparison, without
+    /// touching the entered sets. Used on both fresh start and resume.
+    func loadBaseline() async {
         previous = (try? await SessionService.lastSetsByExercise(userId: userId)) ?? [:]
+    }
+
+    func loadAutofill() async {
+        await loadBaseline()
         for index in exercises.indices {
             let name = exercises[index].exercise.name
             guard let prior = previous[name], !prior.isEmpty else { continue }
@@ -50,6 +70,7 @@ final class ActiveSessionViewModel {
 
     func addSet(to exerciseIndex: Int) {
         exercises[exerciseIndex].sets.append(LoggedSet())
+        persistDraft()
     }
 
     func removeSet(from exerciseIndex: Int, at offsets: IndexSet) {
@@ -57,6 +78,24 @@ final class ActiveSessionViewModel {
         if exercises[exerciseIndex].sets.isEmpty {
             exercises[exerciseIndex].sets.append(LoggedSet())
         }
+        persistDraft()
+    }
+
+    // MARK: - Draft persistence
+
+    /// Snapshot the in-progress session to disk so it survives termination.
+    func persistDraft() {
+        DraftStore.save(SessionDraft(
+            userId: userId,
+            templateId: templateId,
+            templateName: templateName,
+            exercises: exercises,
+            savedAt: Date()
+        ))
+    }
+
+    func discardDraft() {
+        DraftStore.clear()
     }
 
     // MARK: - Finish
@@ -126,22 +165,37 @@ final class ActiveSessionViewModel {
             }
         }
 
+        let exerciseCount = Set(saved.map(\.exerciseName)).count
+
         isSaving = true
         defer { isSaving = false }
+        var savedOffline = false
         do {
             try await SessionService.save(userId: userId, templateId: templateId,
                                           templateName: templateName, totalVolumeKg: totalVolume,
                                           sets: saved)
-            summary = SessionSummary(
-                templateName: templateName,
-                totalVolumeKg: totalVolume,
-                exerciseCount: Set(saved.map(\.exerciseName)).count,
-                setCount: saved.count,
-                improvements: improvements
-            )
         } catch {
-            errorMessage = "Couldn't save your session. Please try again."
+            // Network/save failure: queue it so the workout is never lost, and
+            // still show the summary. It syncs on the next successful flush.
+            OutboxStore.enqueue(PendingSession(
+                id: UUID(), userId: userId, templateId: templateId,
+                templateName: templateName, totalVolumeKg: totalVolume,
+                sets: saved, queuedAt: Date()
+            ))
+            savedOffline = true
         }
+
+        // Either way the session is now persisted (server or outbox) — the draft
+        // is no longer needed.
+        DraftStore.clear()
+        summary = SessionSummary(
+            templateName: templateName,
+            totalVolumeKg: totalVolume,
+            exerciseCount: exerciseCount,
+            setCount: saved.count,
+            improvements: improvements,
+            wasSavedOffline: savedOffline
+        )
     }
 
     private func muscleLabel(_ exercise: Exercise) -> String {
