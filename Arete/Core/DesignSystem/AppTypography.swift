@@ -6,14 +6,22 @@ import SwiftUI
 enum AppFont {
     static let family = "Sora"
 
-    static func display(_ size: CGFloat) -> Font { custom(size, .heavy) }     // ~800
+    static func display(_ size: CGFloat) -> Font { custom(size, .heavy) }     // 800
     static func heading(_ size: CGFloat) -> Font { custom(size, .bold) }      // 700
     static func body(_ size: CGFloat)    -> Font { custom(size, .medium) }    // 500
+    /// Tabular-figure stat number (pair with `.monospacedDigit()`).
+    static func stat(_ size: CGFloat)    -> Font { custom(size, .semibold) }
+    static func caption(_ size: CGFloat = 13) -> Font { custom(size, .regular) }
 
-    /// Uppercase tracked "kicker" section label (apply `.tracking`/`.textCase`).
-    static var kicker: Font { custom(12, .bold) }
+    /// Uppercase tracked "kicker" section label (11px/600, wide tracking).
+    static var kicker: Font { custom(11, .semibold) }
 
     static func custom(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
         Font.custom(family, size: size).weight(weight)
     }
+}
+
+extension View {
+    /// Tight editorial tracking for oversized display headings (≈ −0.04em).
+    func displayTracking(_ size: CGFloat) -> some View { self.tracking(-size * 0.04) }
 }

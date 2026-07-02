@@ -11,12 +11,16 @@ struct ProgressTabView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Progress")
-                .font(AppFont.display(34))
-                .foregroundStyle(AppColors.textHigh)
-                .padding(.horizontal, 24)
-                .padding(.top, 8)
-                .padding(.bottom, 12)
+            VStack(alignment: .leading, spacing: 6) {
+                Kicker(text: "Analytics")
+                Text("Progress")
+                    .font(AppFont.display(34))
+                    .foregroundStyle(AppColors.textHigh)
+                    .displayTracking(34)
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 8)
+            .padding(.bottom, 14)
 
             if vm.exercises.isEmpty && vm.hasLoaded {
                 emptyState

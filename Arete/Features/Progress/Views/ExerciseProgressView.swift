@@ -1,12 +1,11 @@
 import SwiftUI
 import Charts
 
-/// One exercise's progress: a trend chart + session history, both filtered by a
-/// selectable time range (4W / 3M / 6M / All) and collapsible.
+/// One exercise's progress: a big current value, a monochrome trend chart with
+/// editorial range tabs, session history with overload badges, and 1RM/session
+/// stats.
 struct ExerciseProgressView: View {
     @State private var vm: ExerciseProgressViewModel
-    @State private var showChart = true
-    @State private var showHistory = true
 
     init(userId: UUID, exercise: LoggedExercise) {
         _vm = State(initialValue: ExerciseProgressViewModel(userId: userId, exercise: exercise))
@@ -14,14 +13,15 @@ struct ExerciseProgressView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
+            VStack(alignment: .leading, spacing: 28) {
                 header
-                rangePicker
                 chartSection
+                HairlineRule()
                 historySection
+                statsRow
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 24)
+            .padding(.horizontal, 20)
             .padding(.top, 8)
             .padding(.bottom, 24)
         }
@@ -30,78 +30,82 @@ struct ExerciseProgressView: View {
         .task { if !vm.hasLoaded { await vm.load() } }
     }
 
-    private var header: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(vm.exercise.name)
-                .font(AppFont.display(30))
-                .foregroundStyle(AppColors.textHigh)
-                .lineLimit(2)
-            Text(vm.metricLabel)
-                .font(AppFont.body(14))
-                .foregroundStyle(AppColors.textLow)
-        }
-    }
+    // MARK: - Header
 
-    private var rangePicker: some View {
-        Picker("Range", selection: $vm.range) {
-            ForEach(ProgressRange.allCases) { range in
-                Text(range.rawValue).tag(range)
+    private var header: some View {
+        HStack(alignment: .top) {
+            VStack(alignment: .leading, spacing: 6) {
+                Kicker(text: vm.exercise.type.label)
+                Text(vm.exercise.name)
+                    .font(AppFont.display(30))
+                    .foregroundStyle(AppColors.textHigh)
+                    .displayTracking(30)
+                    .lineLimit(2)
+            }
+            Spacer(minLength: 12)
+            if let current = vm.currentValueLabel {
+                VStack(alignment: .trailing, spacing: 2) {
+                    Text(current)
+                        .font(AppFont.stat(24)).monospacedDigit()
+                        .foregroundStyle(AppColors.textHigh)
+                    Kicker(text: "Current")
+                }
             }
         }
-        .pickerStyle(.segmented)
     }
 
     // MARK: - Chart
 
     @ViewBuilder
     private var chartSection: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            sectionHeader("Trend", isOpen: showChart) { showChart.toggle() }
-            if showChart {
-                let points = vm.pointsInRange
-                if points.count < 2 {
-                    Text(points.isEmpty
-                         ? "No sessions in this range."
-                         : "Log this exercise again to see a trend.")
-                        .font(AppFont.body(14))
-                        .foregroundStyle(AppColors.textLow)
-                        .padding(.vertical, 20)
-                } else {
-                    chart(points)
-                }
+        VStack(alignment: .leading, spacing: 16) {
+            HStack {
+                Kicker(text: vm.metricLabel)
+                Spacer()
+                RangeTabs(selection: $vm.range)
+            }
+            let points = vm.pointsInRange
+            if points.count < 2 {
+                Text(points.isEmpty ? "No sessions in this range."
+                                    : "Log this exercise again to see a trend.")
+                    .font(AppFont.body(14))
+                    .foregroundStyle(AppColors.textLow)
+                    .frame(maxWidth: .infinity, minHeight: 160, alignment: .center)
+            } else {
+                chart(points)
             }
         }
     }
 
     private func chart(_ points: [ExercisePerformance]) -> some View {
         Chart(points) { p in
-            LineMark(x: .value("Date", p.date),
-                     y: .value(vm.metricLabel, vm.chartValue(p)))
-                .foregroundStyle(AppColors.textHigh)
+            AreaMark(x: .value("Date", p.date), y: .value(vm.metricLabel, vm.chartValue(p)))
+                .foregroundStyle(.linearGradient(colors: [AppColors.textHigh.opacity(0.14), .clear],
+                                                 startPoint: .top, endPoint: .bottom))
                 .interpolationMethod(.monotone)
-            PointMark(x: .value("Date", p.date),
-                      y: .value(vm.metricLabel, vm.chartValue(p)))
+            LineMark(x: .value("Date", p.date), y: .value(vm.metricLabel, vm.chartValue(p)))
                 .foregroundStyle(AppColors.textHigh)
-                .symbolSize(28)
+                .lineStyle(StrokeStyle(lineWidth: 2))
+                .interpolationMethod(.monotone)
+            PointMark(x: .value("Date", p.date), y: .value(vm.metricLabel, vm.chartValue(p)))
+                .foregroundStyle(AppColors.textHigh)
+                .symbolSize(24)
         }
         .chartYScale(domain: .automatic(includesZero: false))
         .chartXAxis {
             AxisMarks(preset: .aligned) { _ in
                 AxisGridLine().foregroundStyle(AppColors.hairline)
                 AxisValueLabel(format: .dateTime.month(.abbreviated).day())
-                    .foregroundStyle(AppColors.textLow)
-                    .font(AppFont.body(11))
+                    .foregroundStyle(AppColors.textLow).font(AppFont.caption(11))
             }
         }
         .chartYAxis {
             AxisMarks { _ in
                 AxisGridLine().foregroundStyle(AppColors.hairline)
-                AxisValueLabel()
-                    .foregroundStyle(AppColors.textLow)
-                    .font(AppFont.body(11))
+                AxisValueLabel().foregroundStyle(AppColors.textLow).font(AppFont.caption(11))
             }
         }
-        .frame(height: 200)
+        .frame(height: 190)
     }
 
     // MARK: - History
@@ -109,52 +113,61 @@ struct ExerciseProgressView: View {
     @ViewBuilder
     private var historySection: some View {
         VStack(alignment: .leading, spacing: 14) {
-            sectionHeader("History", isOpen: showHistory) { showHistory.toggle() }
-            if showHistory {
-                let history = vm.historyInRange
-                if history.isEmpty {
-                    Text("No sessions in this range.")
-                        .font(AppFont.body(14))
-                        .foregroundStyle(AppColors.textLow)
-                        .padding(.vertical, 20)
-                } else {
-                    VStack(spacing: 0) {
-                        ForEach(Array(history.enumerated()), id: \.element.id) { i, p in
-                            if i > 0 {
-                                Rectangle().fill(AppColors.hairline).frame(height: 1)
-                            }
-                            HStack(alignment: .firstTextBaseline) {
-                                Text(Self.rowDate.string(from: p.date))
-                                    .font(AppFont.heading(15))
-                                    .foregroundStyle(AppColors.textHigh)
-                                Spacer(minLength: 12)
-                                Text(vm.summary(p))
-                                    .font(AppFont.body(13))
-                                    .foregroundStyle(AppColors.textMid)
-                                    .monospacedDigit()
-                                    .multilineTextAlignment(.trailing)
-                            }
-                            .padding(.vertical, 13)
-                        }
+            Kicker(text: "Session History")
+            let history = vm.historyInRange
+            if history.isEmpty {
+                Text("No sessions in this range.")
+                    .font(AppFont.body(14)).foregroundStyle(AppColors.textLow)
+            } else {
+                VStack(spacing: 0) {
+                    ForEach(Array(history.enumerated()), id: \.element.id) { i, p in
+                        if i > 0 { HairlineRule() }
+                        historyRow(p)
                     }
                 }
             }
         }
     }
 
-    private func sectionHeader(_ title: String, isOpen: Bool, toggle: @escaping () -> Void) -> some View {
-        Button(action: toggle) {
-            HStack {
-                Kicker(text: title)
-                Spacer()
-                Image(systemName: "chevron.down")
-                    .font(.system(size: 12, weight: .bold))
+    private func historyRow(_ p: ExercisePerformance) -> some View {
+        HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(Self.rowDate.string(from: p.date))
+                    .font(AppFont.heading(15))
+                    .foregroundStyle(AppColors.textHigh)
+                Text(vm.summary(p))
+                    .font(AppFont.caption(12))
                     .foregroundStyle(AppColors.textLow)
-                    .rotationEffect(.degrees(isOpen ? 0 : -90))
             }
-            .contentShape(Rectangle())
+            Spacer(minLength: 8)
+            if let badge = vm.badge(p) {
+                StatBadge(text: badge, filled: badge != "Maintained")
+            }
         }
-        .buttonStyle(.plain)
+        .padding(.vertical, 13)
+    }
+
+    // MARK: - Stats
+
+    private var statsRow: some View {
+        HStack(spacing: 12) {
+            if let orm = vm.estimated1RMLabel {
+                statBlock(orm, "Estimated 1RM")
+            }
+            statBlock("\(vm.sessionCount)", "Sessions")
+        }
+    }
+
+    private func statBlock(_ value: String, _ label: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(value).font(AppFont.stat(22)).monospacedDigit()
+                .foregroundStyle(AppColors.textHigh)
+            Kicker(text: label)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(16)
+        .background(AppColors.surface, in: RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(AppColors.hairline, lineWidth: 1))
     }
 
     static let rowDate: DateFormatter = {

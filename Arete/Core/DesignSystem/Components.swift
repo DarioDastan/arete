@@ -1,13 +1,97 @@
 import SwiftUI
 
-/// Uppercase tracked "kicker" section label.
+/// Uppercase tracked "kicker" section label (Stitch: 11px/600, 0.15em, silver).
 struct Kicker: View {
     let text: String
+    var color: Color = AppColors.silver
     var body: some View {
         Text(text.uppercased())
             .font(AppFont.kicker)
-            .tracking(1.5)
-            .foregroundStyle(AppColors.textLow)
+            .tracking(1.6)
+            .foregroundStyle(color)
+    }
+}
+
+/// Small outlined/filled capsule with kicker-label type. Used for PR targets,
+/// muscle chips, volume deltas, session badges.
+struct StatBadge: View {
+    let text: String
+    var filled = false
+    var body: some View {
+        Text(text.uppercased())
+            .font(AppFont.custom(10.5, .semibold))
+            .tracking(1.2)
+            .foregroundStyle(filled ? AppColors.bgBase : AppColors.textMid)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
+            .background(filled ? AppColors.accent : Color.clear, in: Capsule())
+            .overlay(Capsule().stroke(AppColors.border, lineWidth: filled ? 0 : 1))
+    }
+}
+
+/// Graphite container. Level-1 elevation via tonal fill + optional hairline.
+struct AreteCard<Content: View>: View {
+    var padding: CGFloat = 18
+    var fill: Color = AppColors.surface
+    var bordered = true
+    @ViewBuilder var content: Content
+    var body: some View {
+        content
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(padding)
+            .background(fill, in: RoundedRectangle(cornerRadius: 12))
+            .overlay(
+                RoundedRectangle(cornerRadius: 12)
+                    .stroke(AppColors.hairline, lineWidth: bordered ? 1 : 0)
+            )
+    }
+}
+
+/// Ghost (outlined) button — 1px border, platinum text, press-scale.
+struct GhostButton: View {
+    let title: String
+    var icon: String?
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 8) {
+                if let icon { Image(systemName: icon).font(.system(size: 14, weight: .semibold)) }
+                Text(title).font(AppFont.heading(14))
+            }
+            .foregroundStyle(AppColors.textHigh)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 15)
+            .overlay(RoundedRectangle(cornerRadius: 10).stroke(AppColors.border, lineWidth: 1))
+        }
+        .buttonStyle(PressableButtonStyle())
+    }
+}
+
+/// A 1px platinum-grey rule — the primary separator in the Space Black system.
+struct HairlineRule: View {
+    var body: some View {
+        Rectangle().fill(AppColors.hairline).frame(height: 1)
+    }
+}
+
+/// Editorial text range tabs (4W / 3M / 6M / All): active = platinum bold, idle
+/// = silver. Used on the progress chart instead of a boxy segmented control.
+struct RangeTabs: View {
+    @Binding var selection: ProgressRange
+    var body: some View {
+        HStack(spacing: 20) {
+            ForEach(ProgressRange.allCases) { range in
+                Button {
+                    withAnimation(AppMotion.press) { selection = range }
+                } label: {
+                    Text(range.rawValue.uppercased())
+                        .font(AppFont.custom(12, selection == range ? .bold : .medium))
+                        .tracking(1)
+                        .foregroundStyle(selection == range ? AppColors.textHigh : AppColors.textLow)
+                }
+                .buttonStyle(.plain)
+            }
+        }
     }
 }
 
@@ -64,7 +148,7 @@ struct PrimaryButton: View {
             .foregroundStyle(AppColors.bgBase)
             .background(
                 AppColors.accent.opacity(enabled ? 1 : 0.4),
-                in: RoundedRectangle(cornerRadius: 14)
+                in: RoundedRectangle(cornerRadius: 10)
             )
         }
         .buttonStyle(PressableButtonStyle())

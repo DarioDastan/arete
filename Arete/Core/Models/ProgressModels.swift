@@ -40,6 +40,19 @@ struct LoggedExercise: Identifiable {
     let sessionCount: Int
 }
 
+/// Snapshot of the most recent session, for the Home dashboard.
+struct LastSessionSummary {
+    let templateName: String
+    let date: Date
+    let totalVolumeKg: Double
+    let exerciseCount: Int
+    let setCount: Int
+    /// Exercises that beat their prior occurrence (progressive-overload cascade).
+    let progressedCount: Int
+    /// An exercise that hit a new top-set weight PR, if any.
+    let newPRExercise: String?
+}
+
 /// Training stats for the Profile tab.
 struct ProfileStats {
     var totalWorkouts: Int = 0

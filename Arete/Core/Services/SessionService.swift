@@ -162,6 +162,83 @@ enum SessionService {
         return performances.sorted { $0.date < $1.date }
     }
 
+    /// The most recent session + its progressive-overload highlights, for Home.
+    static func lastSessionSummary(userId: UUID) async throws -> LastSessionSummary? {
+        struct SRow: Decodable { let id: UUID; let performed_at: String; let template_name: String; let total_volume: Double? }
+        let sessions: [SRow] = try await db
+            .from("sessions")
+            .select("id,performed_at,template_name,total_volume")
+            .eq("user_id", value: userId.uuidString)
+            .order("performed_at", ascending: false)
+            .execute()
+            .value
+        guard let last = sessions.first else { return nil }
+
+        let rows: [HistorySetRow] = try await db
+            .from("session_sets")
+            .select("session_id,exercise_name,exercise_type,set_number,weight_kg,reps,duration_seconds")
+            .in("session_id", values: sessions.map { $0.id.uuidString })
+            .execute()
+            .value
+        let bySession = Dictionary(grouping: rows, by: { $0.session_id })
+
+        func priorSets(_ setRows: [HistorySetRow]) -> [PriorSet] {
+            setRows.sorted { $0.set_number < $1.set_number }
+                .map { PriorSet(weightKg: $0.weight_kg, reps: $0.reps, durationSeconds: $0.duration_seconds) }
+        }
+
+        let lastSets = bySession[last.id] ?? []
+        let lastByExercise = Dictionary(grouping: lastSets, by: { $0.exercise_name })
+        let olderSessions = sessions.dropFirst()   // newest-first, excluding the last
+
+        var progressed = 0
+        var pr: String?
+        for (name, setRows) in lastByExercise {
+            let type = ExerciseType(rawValue: setRows.first?.exercise_type ?? "") ?? .weightReps
+            let current = priorSets(setRows)
+            var previous: [PriorSet]?
+            for s in olderSessions {
+                let prev = (bySession[s.id] ?? []).filter { $0.exercise_name == name }
+                if !prev.isEmpty { previous = priorSets(prev); break }
+            }
+            guard let previous else { continue }
+            if ProgressCascade.improvement(type: type, current: current, previous: previous, unit: .kg) != nil {
+                progressed += 1
+            }
+            if type == .weightReps, pr == nil {
+                let curTop = current.compactMap(\.weightKg).max() ?? 0
+                let prevTop = previous.compactMap(\.weightKg).max() ?? 0
+                if curTop > prevTop { pr = name }
+            }
+        }
+
+        return LastSessionSummary(
+            templateName: last.template_name,
+            date: parseDate(last.performed_at),
+            totalVolumeKg: last.total_volume ?? 0,
+            exerciseCount: lastByExercise.count,
+            setCount: lastSets.count,
+            progressedCount: progressed,
+            newPRExercise: pr
+        )
+    }
+
+    /// Weekdays (1=Sun … 7=Sat) the user trained in the current week, for the
+    /// Home "weekly consistency" strip.
+    static func weeklyTrainingDays(userId: UUID) async throws -> Set<Int> {
+        let sessions = try await userSessions(userId: userId)
+        let cal = Calendar.current
+        let now = Date()
+        var days: Set<Int> = []
+        for s in sessions {
+            let d = parseDate(s.performed_at)
+            if cal.isDate(d, equalTo: now, toGranularity: .weekOfYear) {
+                days.insert(cal.component(.weekday, from: d))
+            }
+        }
+        return days
+    }
+
     /// Total workouts, workouts this calendar month, and current day streak.
     static func profileStats(userId: UUID) async throws -> ProfileStats {
         let sessions = try await userSessions(userId: userId)

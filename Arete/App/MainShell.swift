@@ -28,10 +28,16 @@ struct MainShell: View {
                 .tag(2)
 
                 NavigationStack {
+                    FeedView()
+                }
+                .tabItem { Label("Social", systemImage: "person.2.fill") }
+                .tag(3)
+
+                NavigationStack {
                     ProfileTabView(userId: uid)
                 }
                 .tabItem { Label("Profile", systemImage: "person.fill") }
-                .tag(3)
+                .tag(4)
             }
             .tint(AppColors.textHigh)
             .toolbarBackground(AppColors.bgElevated, for: .tabBar)

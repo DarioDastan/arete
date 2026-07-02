@@ -55,6 +55,44 @@ final class ExerciseProgressViewModel {
         }
     }
 
+    // MARK: - Headline stats
+
+    /// The most recent value, in display units, for the big header number.
+    var currentValueLabel: String? {
+        guard let last = all.last else { return nil }
+        switch exercise.type {
+        case .weightReps: return WeightUnits.format(last.topWeightKg ?? 0, unit: unit)
+        case .bodyweight: return "\(last.bestReps ?? 0) reps"
+        case .time:       return "\(last.bestDurationSeconds ?? 0)s"
+        }
+    }
+
+    var sessionCount: Int { all.count }
+
+    /// Estimated 1RM (Epley) across all logged sets. Weight exercises only.
+    var estimated1RMLabel: String? {
+        guard exercise.type == .weightReps else { return nil }
+        var best = 0.0
+        for p in all {
+            for s in p.sets where (s.reps ?? 0) > 0 {
+                if let w = s.weightKg { best = max(best, w * (1 + Double(s.reps!) / 30)) }
+            }
+        }
+        guard best > 0 else { return nil }
+        return WeightUnits.format(best, unit: unit)
+    }
+
+    /// A session-history badge: the overload improvement vs the prior session,
+    /// or "Maintained" when there was a comparable prior session.
+    func badge(_ p: ExercisePerformance) -> String? {
+        guard let idx = all.firstIndex(where: { $0.id == p.id }), idx > 0 else { return nil }
+        let prev = all[idx - 1]
+        if let imp = ProgressCascade.improvement(type: exercise.type, current: p.sets, previous: prev.sets, unit: unit) {
+            return imp
+        }
+        return "Maintained"
+    }
+
     // MARK: - History row summary
 
     func summary(_ p: ExercisePerformance) -> String {

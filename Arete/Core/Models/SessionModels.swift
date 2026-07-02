@@ -8,6 +8,7 @@ struct LoggedSet: Identifiable, Codable, Equatable {
     var repsText: String = ""
     var durationText: String = ""  // seconds
     var prefilled: Bool = false
+    var done: Bool = false         // user checked the set off
 }
 
 /// An exercise being logged in an active session.

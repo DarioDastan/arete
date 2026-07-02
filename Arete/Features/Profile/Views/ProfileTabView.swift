@@ -19,6 +19,7 @@ struct ProfileTabView: View {
                     Text(vm.username.map { "@\($0)" } ?? "Athlete")
                         .font(AppFont.display(32))
                         .foregroundStyle(AppColors.textHigh)
+                        .displayTracking(32)
                         .lineLimit(1)
                 }
                 .padding(.top, 8)
