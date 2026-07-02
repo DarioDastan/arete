@@ -1,15 +1,27 @@
 import SwiftUI
 
-/// Browse the exercise library: search by name, filter by muscle group, and add
-/// custom exercises. (Selecting an exercise to add to a workout comes with the
-/// workout-builder step.)
+/// Browse the exercise library, or pick exercises to add to a workout.
 struct ExerciseLibraryView: View {
+    enum Purpose { case browse, pick }
+
+    private let purpose: Purpose
+    private let onPicked: (([Exercise]) -> Void)?
+
     @State private var vm: ExerciseLibraryViewModel
     @State private var showingAdd = false
+    @State private var selectedNames: Set<String> = []
+    @Environment(\.dismiss) private var dismiss
 
-    init(userId: UUID?) {
-        _vm = State(initialValue: ExerciseLibraryViewModel(userId: userId))
+    init(userId: UUID?,
+         purpose: Purpose = .browse,
+         excluding: Set<String> = [],
+         onPicked: (([Exercise]) -> Void)? = nil) {
+        self.purpose = purpose
+        self.onPicked = onPicked
+        _vm = State(initialValue: ExerciseLibraryViewModel(userId: userId, excluded: excluding))
     }
+
+    private var isPicking: Bool { purpose == .pick }
 
     var body: some View {
         @Bindable var vm = vm
@@ -17,9 +29,7 @@ struct ExerciseLibraryView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 header
-
                 AreteField(placeholder: "Search exercises", text: $vm.searchText)
-
                 filterRow
 
                 if vm.results.isEmpty {
@@ -34,17 +44,25 @@ struct ExerciseLibraryView: View {
         }
         .background(AppColors.bgBase.ignoresSafeArea())
         .scrollDismissesKeyboard(.interactively)
+        .navigationTitle(isPicking ? "Add exercises" : "")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            if isPicking {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }.foregroundStyle(AppColors.textMid)
+                }
+            }
             if vm.userId != nil {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { showingAdd = true } label: {
-                        Image(systemName: "plus")
-                            .font(.system(size: 17, weight: .semibold))
+                        Image(systemName: "plus").font(.system(size: 17, weight: .semibold))
                     }
                     .foregroundStyle(AppColors.textHigh)
                 }
             }
+        }
+        .safeAreaInset(edge: .bottom) {
+            if isPicking { addBar }
         }
         .sheet(isPresented: $showingAdd) {
             CustomExerciseSheet { name, type, muscles in
@@ -58,16 +76,18 @@ struct ExerciseLibraryView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Exercise library")
-                .font(AppFont.display(34))
-                .foregroundStyle(AppColors.textHigh)
+            if !isPicking {
+                Text("Exercise library")
+                    .font(AppFont.display(34))
+                    .foregroundStyle(AppColors.textHigh)
+            }
             Text("^[\(vm.results.count) exercise](inflect: true)")
                 .font(AppFont.body(14))
                 .foregroundStyle(AppColors.textLow)
                 .contentTransition(.numericText())
                 .animation(AppMotion.standard, value: vm.results.count)
         }
-        .padding(.top, 8)
+        .padding(.top, isPicking ? 0 : 8)
     }
 
     private var filterRow: some View {
@@ -85,20 +105,44 @@ struct ExerciseLibraryView: View {
             }
             .padding(.horizontal, 24)
         }
-        .padding(.horizontal, -24) // let chips bleed to screen edges
+        .padding(.horizontal, -24)
     }
 
     private var resultsList: some View {
         LazyVStack(spacing: 0) {
             ForEach(Array(vm.results.enumerated()), id: \.element.id) { index, exercise in
                 if index > 0 {
-                    Rectangle()
-                        .fill(AppColors.hairline)
-                        .frame(height: 1)
+                    Rectangle().fill(AppColors.hairline).frame(height: 1)
                 }
-                ExerciseRow(exercise: exercise)
+                if isPicking {
+                    Button {
+                        toggle(exercise.name)
+                    } label: {
+                        ExerciseRow(exercise: exercise, isSelected: selectedNames.contains(exercise.name))
+                    }
+                    .buttonStyle(.plain)
+                } else {
+                    ExerciseRow(exercise: exercise, isSelected: false, showsSelection: false)
+                }
             }
         }
+    }
+
+    private var addBar: some View {
+        VStack(spacing: 0) {
+            Rectangle().fill(AppColors.hairline).frame(height: 1)
+            PrimaryButton(
+                title: selectedNames.isEmpty ? "Select exercises" : "Add \(selectedNames.count)",
+                enabled: !selectedNames.isEmpty
+            ) {
+                onPicked?(vm.exercises(named: selectedNames))
+                dismiss()
+            }
+            .padding(.horizontal, 24)
+            .padding(.top, 12)
+            .padding(.bottom, 8)
+        }
+        .background(.ultraThinMaterial)
     }
 
     private var emptyState: some View {
@@ -113,10 +157,17 @@ struct ExerciseLibraryView: View {
         .frame(maxWidth: .infinity)
         .padding(.top, 64)
     }
+
+    private func toggle(_ name: String) {
+        if selectedNames.contains(name) { selectedNames.remove(name) }
+        else { selectedNames.insert(name) }
+    }
 }
 
 private struct ExerciseRow: View {
     let exercise: Exercise
+    var isSelected: Bool
+    var showsSelection: Bool = true
 
     var body: some View {
         HStack(spacing: 12) {
@@ -144,6 +195,11 @@ private struct ExerciseRow: View {
                     .truncationMode(.tail)
             }
             Spacer(minLength: 0)
+            if showsSelection {
+                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                    .font(.system(size: 22))
+                    .foregroundStyle(isSelected ? AppColors.accent : AppColors.hairline)
+            }
         }
         .padding(.vertical, 14)
         .contentShape(Rectangle())

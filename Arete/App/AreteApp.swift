@@ -33,6 +33,12 @@ private struct DebugStartScreen: View {
             NavigationStack { ExerciseLibraryView(userId: nil) }.tint(AppColors.textHigh)
         case "customSheet":
             CustomExerciseSheet { _, _, _ in nil }
+        case "workoutBuilder":
+            CreateWorkoutView(userId: UUID(), existing: nil, nextPosition: 0) {}
+        case "picker":
+            NavigationStack {
+                ExerciseLibraryView(userId: nil, purpose: .pick) { _ in }
+            }.tint(AppColors.textHigh)
         default:
             Text("Unknown debug screen: \(name)")
         }

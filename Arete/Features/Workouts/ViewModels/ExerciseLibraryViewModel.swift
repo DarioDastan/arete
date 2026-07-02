@@ -13,10 +13,13 @@ final class ExerciseLibraryViewModel {
     private(set) var custom: [Exercise] = []
 
     let userId: UUID?
+    /// Names to hide (e.g. already added to the workout being built).
+    var excluded: Set<String>
     private let builtIn: [Exercise]
 
-    init(userId: UUID?, exercises: [Exercise] = ExerciseLibrary.builtIn) {
+    init(userId: UUID?, excluded: Set<String> = [], exercises: [Exercise] = ExerciseLibrary.builtIn) {
         self.userId = userId
+        self.excluded = excluded
         self.builtIn = exercises
     }
 
@@ -28,12 +31,18 @@ final class ExerciseLibraryViewModel {
     var results: [Exercise] {
         let query = searchText.trimmingCharacters(in: .whitespaces).lowercased()
         return all.filter { exercise in
+            guard !excluded.contains(exercise.name) else { return false }
             let matchesMuscle = selectedMuscle == nil
                 || exercise.muscles.contains(selectedMuscle!)
             let matchesQuery = query.isEmpty
                 || exercise.name.lowercased().contains(query)
             return matchesMuscle && matchesQuery
         }
+    }
+
+    /// Resolve selected names back to exercises, in library order.
+    func exercises(named names: Set<String>) -> [Exercise] {
+        all.filter { names.contains($0.name) }
     }
 
     func loadCustom() async {

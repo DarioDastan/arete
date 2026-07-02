@@ -19,18 +19,19 @@ struct HomePlaceholderView: View {
                         .foregroundStyle(AppColors.textMid)
                         .multilineTextAlignment(.center)
 
-                    // Temporary: reach the exercise library until the tab shell exists.
-                    NavigationLink {
-                        ExerciseLibraryView(userId: auth.currentUserId)
-                    } label: {
-                        Text("Browse exercise library")
-                            .font(AppFont.heading(15))
-                            .foregroundStyle(AppColors.textHigh)
-                            .padding(.horizontal, 20)
-                            .padding(.vertical, 12)
-                            .overlay(Capsule().stroke(AppColors.hairline, lineWidth: 1))
+                    // Temporary entry points until the tab shell exists.
+                    VStack(spacing: 12) {
+                        if let uid = auth.currentUserId {
+                            NavigationLink {
+                                WorkoutsView(userId: uid)
+                            } label: { pillLabel("My workouts") }
+                            .buttonStyle(PressableButtonStyle())
+                        }
+                        NavigationLink {
+                            ExerciseLibraryView(userId: auth.currentUserId)
+                        } label: { pillLabel("Browse exercise library") }
+                        .buttonStyle(PressableButtonStyle())
                     }
-                    .buttonStyle(PressableButtonStyle())
                     .padding(.top, 20)
 
                     Button("Sign out") { Task { await auth.signOut() } }
@@ -42,5 +43,14 @@ struct HomePlaceholderView: View {
             }
         }
         .tint(AppColors.textHigh)
+    }
+
+    private func pillLabel(_ title: String) -> some View {
+        Text(title)
+            .font(AppFont.heading(15))
+            .foregroundStyle(AppColors.textHigh)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 12)
+            .overlay(Capsule().stroke(AppColors.hairline, lineWidth: 1))
     }
 }
