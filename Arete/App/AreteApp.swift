@@ -78,6 +78,8 @@ private struct DebugStartScreen: View {
             }
             .environment(AuthController())
             .tint(AppColors.textHigh)
+        case "auth":
+            AuthView()
         case "friends":
             NavigationStack { FriendsView() }
                 .environment(AuthController())

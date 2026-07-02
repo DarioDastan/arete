@@ -1,6 +1,7 @@
 import SwiftUI
 
 /// Email/password sign in & sign up, with a DOB age gate on sign up.
+/// Editorial: oversized headline, text-tab mode switch, CTA in the thumb zone.
 struct AuthView: View {
     @State private var vm = AuthFormViewModel()
 
@@ -11,14 +12,14 @@ struct AuthView: View {
             AppColors.bgBase.ignoresSafeArea()
 
             ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
-                    header
+                VStack(alignment: .leading, spacing: 26) {
+                    header.appear(0)
 
                     if !AppSecrets.isConfigured {
                         configNotice
                     }
 
-                    modePicker
+                    modeTabs.appear(1)
 
                     VStack(spacing: 12) {
                         AreteField(placeholder: "Email", text: $vm.email,
@@ -27,29 +28,38 @@ struct AuthView: View {
                                    secure: true,
                                    content: vm.mode == .signUp ? .newPassword : .password)
                     }
+                    .appear(2)
 
                     if vm.mode == .signUp {
                         ageGate
+                            .transition(.opacity.combined(with: .move(edge: .top)))
                     }
 
                     if let error = vm.errorMessage {
-                        Text(error)
-                            .font(AppFont.body(13))
-                            .foregroundStyle(Color(hex: 0xFF6B6B))
+                        errorRow(error)
                     }
 
-                    PrimaryButton(
-                        title: vm.mode == .signIn ? "Sign in" : "Create account",
-                        isLoading: vm.isWorking
-                    ) {
-                        Task { await vm.submit() }
-                    }
-
-                    footerToggle
+                    Spacer(minLength: 0)
                 }
-                .padding(24)
+                .padding(.horizontal, 24)
+                .animation(AppMotion.standard, value: vm.mode)
             }
             .scrollDismissesKeyboard(.interactively)
+        }
+        .safeAreaInset(edge: .bottom) {
+            VStack(spacing: 12) {
+                PrimaryButton(
+                    title: vm.mode == .signIn ? "Sign in" : "Create account",
+                    isLoading: vm.isWorking
+                ) {
+                    Task { await vm.submit() }
+                }
+                footerToggle
+            }
+            .padding(.horizontal, 24)
+            .padding(.top, 12)
+            .padding(.bottom, 8)
+            .background(.ultraThinMaterial)
         }
         .alert("Check your email", isPresented: $vm.confirmationSent) {
             Button("OK", role: .cancel) {}
@@ -61,41 +71,88 @@ struct AuthView: View {
     // MARK: - Sections
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("ARETE")
-                .font(AppFont.display(40))
-                .tracking(2)
+        VStack(alignment: .leading, spacing: 12) {
+            Kicker(text: "Arete")
+            Text(vm.mode == .signIn ? "Welcome\nback." : "Lift more\nover time.")
+                .font(AppFont.display(44))
                 .foregroundStyle(AppColors.textHigh)
-            Text(vm.mode == .signIn ? "Welcome back." : "Track what matters — lift more over time.")
+                .displayTracking(44)
+                .lineSpacing(2)
+                .contentTransition(.opacity)
+            Text(vm.mode == .signIn
+                 ? "Pick up where you left off."
+                 : "Progressive overload, tracked on every set.")
                 .font(AppFont.body(15))
                 .foregroundStyle(AppColors.textMid)
         }
-        .padding(.top, 32)
-        .padding(.bottom, 4)
+        .padding(.top, 44)
     }
 
-    private var modePicker: some View {
-        @Bindable var vm = vm
-        return Picker("", selection: $vm.mode) {
-            Text("Sign in").tag(AuthFormViewModel.Mode.signIn)
-            Text("Sign up").tag(AuthFormViewModel.Mode.signUp)
+    /// Editorial text tabs — active is platinum with an underline, idle silver.
+    private var modeTabs: some View {
+        HStack(spacing: 24) {
+            modeTab("Sign in", .signIn)
+            modeTab("Sign up", .signUp)
+            Spacer(minLength: 0)
         }
-        .pickerStyle(.segmented)
-        .onChange(of: vm.mode) { vm.errorMessage = nil }
+        .overlay(alignment: .bottom) { HairlineRule() }
+    }
+
+    private func modeTab(_ title: String, _ mode: AuthFormViewModel.Mode) -> some View {
+        let isActive = vm.mode == mode
+        return Button {
+            guard vm.mode != mode else { return }
+            vm.toggleMode()
+        } label: {
+            VStack(spacing: 10) {
+                Text(title.uppercased())
+                    .font(AppFont.custom(12, isActive ? .bold : .medium))
+                    .tracking(1.2)
+                    .foregroundStyle(isActive ? AppColors.textHigh : AppColors.textLow)
+                Rectangle()
+                    .fill(isActive ? AppColors.accent : Color.clear)
+                    .frame(height: 2)
+            }
+            .fixedSize(horizontal: true, vertical: false)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     private var ageGate: some View {
         @Bindable var vm = vm
-        return VStack(alignment: .leading, spacing: 8) {
+        return VStack(alignment: .leading, spacing: 10) {
             Kicker(text: "Date of birth")
-            DatePicker("", selection: $vm.dob, in: ...Date(), displayedComponents: .date)
-                .datePickerStyle(.compact)
-                .labelsHidden()
-                .tint(AppColors.textHigh)
+            HStack {
+                DatePicker("", selection: $vm.dob, in: ...Date(), displayedComponents: .date)
+                    .datePickerStyle(.compact)
+                    .labelsHidden()
+                    .tint(AppColors.textHigh)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+            .background(AppColors.surface, in: RoundedRectangle(cornerRadius: 12))
+            .overlay(RoundedRectangle(cornerRadius: 12).stroke(AppColors.hairline, lineWidth: 1))
             Text("You must be \(AuthFormViewModel.minimumAge) or older. We don't store your date of birth.")
-                .font(AppFont.body(12))
+                .font(AppFont.caption(12))
                 .foregroundStyle(AppColors.textLow)
         }
+    }
+
+    private func errorRow(_ message: String) -> some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: "exclamationmark.circle")
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(AppColors.textHigh)
+            Text(message)
+                .font(AppFont.body(13))
+                .foregroundStyle(AppColors.textMid)
+            Spacer(minLength: 0)
+        }
+        .padding(14)
+        .background(AppColors.surface, in: RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(AppColors.border, lineWidth: 1))
     }
 
     private var footerToggle: some View {
@@ -106,10 +163,10 @@ struct AuthView: View {
                 vm.toggleMode()
             }
             .foregroundStyle(AppColors.textHigh)
+            .buttonStyle(.plain)
         }
-        .font(AppFont.body(14))
+        .font(AppFont.body(13))
         .frame(maxWidth: .infinity)
-        .padding(.top, 4)
     }
 
     private var configNotice: some View {
