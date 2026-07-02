@@ -1,0 +1,210 @@
+========================================================================
+ARETE — FULL FUNCTIONALITY SPEC (for a clean rebuild)
+========================================================================
+A workout tracker whose CORE differentiator is PROGRESSIVE OVERLOAD:
+everything exists to surface whether you are lifting MORE over time.
+Build order suggestion is at the very bottom.
+
+------------------------------------------------------------------------
+1. CORE CONCEPT & DATA MODEL
+------------------------------------------------------------------------
+- TEMPLATE model: a user creates reusable workout TEMPLATES (e.g. "Push
+  Day"). Each time they perform one, a new SESSION is logged against that
+  template. Templates persist; sessions are the history.
+- EXERCISE TYPES (3):
+    * weight + reps      (e.g. Bench Press)
+    * bodyweight (reps only, no weight)   (e.g. Pull-ups)
+    * time-based (duration in seconds)    (e.g. Plank, Cardio)
+- EXERCISE LIBRARY: ~200 pre-built exercises (name + type + muscle
+  group(s)), grouped by muscle incl. a Cardio group. User can also add
+  CUSTOM exercises.
+- MULTIPLE MUSCLE GROUPS per exercise: stored as a comma-separated list,
+  primary first (e.g. "Chest, Triceps, Shoulders"). Muscle is a DISPLAY
+  label only; progress is grouped by exercise NAME, never by muscle.
+- WEIGHT UNITS (critical, get this right from day 1):
+    * Store weight CANONICALLY IN KG in the database, always.
+    * kg/lbs is a COSMETIC DISPLAY preference only — switching units must
+      NEVER alter stored data or corrupt comparisons.
+    * Conversion exact (1 kg = 2.20462 lb). Entry/display SNAPPED to
+      1.25 kg / 2.5 lb increments. Convert display->kg at save, kg->display
+      at every render. One single source-of-truth util for all of this.
+
+------------------------------------------------------------------------
+2. AUTH & ONBOARDING
+------------------------------------------------------------------------
+- Email + password sign up / sign in.
+- Email confirmation via a link (server verifies on click). A simple
+  hosted web page shows success / expired-link states; app just tells the
+  user to confirm then sign in.
+- AGE GATE at signup: date-of-birth picker, must be >= 14 years old. DOB
+  is NOT stored (used only to compute age).
+- Username collected ONCE after first sign-in (a "username gate" screen),
+  not during signup. Usernames are unique, case-insensitive.
+- Bio is optional (set later via Edit Profile).
+- Apple Sign In: build the button/flow but keep it behind a feature flag,
+  OFF. Not required by Apple because email/password is first-party.
+- IN-APP ACCOUNT DELETION is mandatory (Apple 5.1.1(v) / Google): deletes
+  the user's storage objects, all their rows (children first), then the
+  auth user. Do it via a trusted server function (client can't delete
+  auth users / storage rows directly).
+
+------------------------------------------------------------------------
+3. WORKOUTS (templates)
+------------------------------------------------------------------------
+- Create a workout: name it, add exercises from the library (multi-select),
+  or create custom exercises inline.
+- Edit an existing workout (rename, add/remove/reorder exercises) WITHOUT
+  breaking the link to already-logged sessions (keep the template id).
+- Delete a workout.
+- Reorder workouts in the list (drag handle); order persists per user.
+- Reorder exercises within a workout (drag handle); order persists.
+
+------------------------------------------------------------------------
+4. LOGGING A SESSION (active workout)
+------------------------------------------------------------------------
+- Start a workout -> per-exercise cards, each with editable SETS
+  (weight+reps / reps / duration depending on type). Add/remove sets.
+- LAST-SESSION AUTOFILL: prefill each exercise's sets from its most recent
+  prior session (round-trips exactly through the unit conversion), with a
+  "Filled from last session" hint. User overwrites as they go.
+- IN-SESSION edits: add an exercise mid-workout, swap an exercise
+  (replace via library), or remove one. Newly added/swapped exercises get
+  their own last-session autofill.
+- RELIABILITY (build these early, they save real user data):
+    * Active-session DRAFT: persist the in-progress workout locally every
+      few seconds + on changes. On launch, offer Resume/Discard.
+    * Failed-save OUTBOX: if the save fails (offline/crash), queue it
+      locally, show an "offline, will sync" banner with Retry, and flush
+      on next launch / after any successful save.
+- POST-SESSION SUMMARY: total volume lifted + list of exercises that
+  IMPROVED vs last session. Optional: attach a photo. Finishing saves the
+  session PRIVATELY (always counts toward progress); it only appears in
+  the social feed if the user taps "Post to feed".
+
+------------------------------------------------------------------------
+5. PROGRESSIVE OVERLOAD (the heart of the app)
+------------------------------------------------------------------------
+- Definition of "progress" = you did MORE than last time. Simple cascade,
+  compared against the LAST 2 sessions of that exercise:
+      more weight  ->  else more reps  ->  else more sets  ->  else "Same
+      as last session."
+  (bodyweight/time exercises skip the weight step: reps -> sets -> same.)
+- Track VOLUME (sets x reps x weight) and BEST SET per exercise per session.
+- HUMAN-READABLE callouts, respecting the user's display unit, e.g.
+  "You lifted 5 kg more on bench press", "+1 rep since last session",
+  "Same as last session."
+- Home shows a "Progressed" count = # exercises in the last session that
+  improved vs their prior occurrence.
+
+------------------------------------------------------------------------
+6. PROGRESS / ANALYTICS
+------------------------------------------------------------------------
+- Per-exercise detail: a CHART + a session-history list (both collapsible),
+  with a user-selectable time range: 4W / 3M / 6M / All time.
+- Profile training stats: total workouts, workouts this month, current
+  streak (in days).
+- All progress/stats queries MUST be scoped to the current user_id in the
+  app layer (do not rely on RLS alone — see Social note below).
+
+------------------------------------------------------------------------
+7. SOCIAL
+------------------------------------------------------------------------
+- FRIENDS: send request -> accept. Accepted friends can see each other's
+  shared sessions/profiles.
+- FEED: shows the user's OWN posts + friends' posts (own labelled "You").
+  A session appears in the feed ONLY when explicitly "Posted to feed"
+  (default is private).
+- LIKES on sessions. COMMENTS with inline previews (show up to ~2 recent,
+  "view all N"). A session detail screen shows the full workout breakdown
+  (each set), photo, and comment thread + composer.
+- Friend profiles + friend search.
+- MODERATION (required for store approval): block/unblock a user (filters
+  feed + search app-side) and report content (write-only log triaged in
+  the dashboard). Plus a support/contact email in-app.
+- IMPORTANT data-scoping lesson: the "friends can read each other's
+  sessions" rule is for the FEED ONLY. Every PROGRESS/STATS read must
+  still filter by the current user_id in the app, or a friend's data
+  leaks into your own progress. (Bit us once — separate queries, scope in
+  the app.)
+
+------------------------------------------------------------------------
+8. NOTIFICATIONS
+------------------------------------------------------------------------
+- Workout REMINDERS only (MVP): enable toggle + time picker + day-of-week
+  chips. Local notifications, repeating weekly per selected day.
+- Must set the LOCAL timezone (not just init tz data) or reminders fire at
+  the wrong wall-clock time and drift across DST.
+- PR/achievement notifications are deferred (not in MVP).
+
+------------------------------------------------------------------------
+9. SETTINGS / PROFILE
+------------------------------------------------------------------------
+- Edit profile: username, optional bio, avatar (image picker + upload).
+- Units: kg/lbs selector.
+- Workout reminders (see 8).
+- Legal: an in-app Privacy Policy screen (rendered natively, offline).
+- Sign out.
+- Delete account (destructive, type-to-confirm).
+
+------------------------------------------------------------------------
+10. MONETIZATION (subscriptions)
+------------------------------------------------------------------------
+- HARD PAYWALL: everyone gets a 7-day free trial, then must subscribe to
+  use the app. Progress always saves regardless (privately).
+- Plans: monthly ~EUR 3, annual ~EUR 30 (=EUR 2.50/mo). Annual highlighted
+  with a dynamic "SAVE %" badge.
+- Billing via the platform store's IAP, brokered through RevenueCat, with
+  a single entitlement (call it "pro") that gates the app. Keep the SDK
+  keys in a config file; when no key is set, the paywall is bypassed so
+  the app stays fully usable during development.
+- Paywall must clearly disclose: trial length, price, billing period, that
+  it auto-renews, and how to cancel. Keep account-deletion + privacy links
+  reachable ON the paywall (stores require deletion to be reachable).
+
+------------------------------------------------------------------------
+11. DESIGN / BRAND
+------------------------------------------------------------------------
+- Name: Arete. Monochrome "Space Black" palette (platinum/grey on
+  near-black; greyscale accent, not a purple gradient). Custom "A" mark.
+- Typeface: Sora (bundle it locally as a variable font — don't fetch fonts
+  over the network; it leaks IPs / hurts offline).
+- Editorial type: oversized display headings (800-900 weight, tight
+  tracking), uppercase tracked "kicker" section labels, tabular figures
+  for stats, hairline rules, generous spacing.
+- Motion: iOS-like ease-out, subtle press-scale (~0.97) instead of Material
+  ripple, breathing skeletons for loading (content-shaped, not spinners),
+  a small like-button pop, staggered feed-card fade/rise. Respect
+  reduce-motion.
+
+------------------------------------------------------------------------
+12. THINGS TO DO RIGHT THIS TIME (hard-won lessons)
+------------------------------------------------------------------------
+- Canonical kg storage from line 1 (unit is display-only).
+- App-layer user_id scoping on ALL personal-data reads (RLS is a backstop,
+  not the only guard, once friends-read policies exist).
+- Bundle fonts locally.
+- Set the device local timezone before scheduling notifications.
+- Keep a single weight-units utility as the ONLY place conversions happen.
+- Don't develop inside an iCloud-synced folder (breaks iOS codesigning +
+  spawns " 2"/" 3" duplicate build artifacts). Put the project outside
+  ~/Documents / ~/Desktop iCloud sync.
+- Custom SMTP (e.g. Resend + your own domain) for auth emails BEFORE real
+  users — the default Supabase mailer is rate-limited and not for prod.
+- Account deletion + privacy policy + moderation are store-approval
+  requirements, not nice-to-haves.
+
+------------------------------------------------------------------------
+SUGGESTED BUILD ORDER
+------------------------------------------------------------------------
+1. Auth (email/password + confirm) + age gate + username gate.
+2. Exercise library + custom exercises + weight-units utility.
+3. Create/edit workouts (templates).
+4. Log a session + sets + save + last-session autofill.
+5. Post-session summary + progressive-overload cascade + callouts.
+6. Progress tab (per-exercise chart/history) + profile stats.
+7. Reliability: session draft + failed-save outbox + error reporting.
+8. Notifications (reminders).
+9. Social: friends -> feed -> likes/comments -> photos -> moderation.
+10. Settings/profile/units/legal/account deletion.
+11. Monetization (paywall) LAST, behind a config flag.
+========================================================================

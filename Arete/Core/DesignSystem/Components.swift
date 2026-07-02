@@ -1,0 +1,82 @@
+import SwiftUI
+
+/// Uppercase tracked "kicker" section label.
+struct Kicker: View {
+    let text: String
+    var body: some View {
+        Text(text.uppercased())
+            .font(AppFont.kicker)
+            .tracking(1.5)
+            .foregroundStyle(AppColors.textLow)
+    }
+}
+
+/// Standard text/secure field in the Space Black style.
+struct AreteField: View {
+    let placeholder: String
+    @Binding var text: String
+    var secure = false
+    var keyboard: UIKeyboardType = .default
+    var content: UITextContentType?
+
+    var body: some View {
+        Group {
+            if secure {
+                SecureField(placeholder, text: $text)
+            } else {
+                TextField(placeholder, text: $text)
+                    .keyboardType(keyboard)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+            }
+        }
+        .textContentType(content)
+        .font(AppFont.body(16))
+        .foregroundStyle(AppColors.textHigh)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 14)
+        .background(AppColors.surface, in: RoundedRectangle(cornerRadius: 12))
+        .overlay(
+            RoundedRectangle(cornerRadius: 12)
+                .stroke(AppColors.hairline, lineWidth: 1)
+        )
+    }
+}
+
+/// Solid platinum primary button with iOS-like press feedback.
+struct PrimaryButton: View {
+    let title: String
+    var isLoading = false
+    var enabled = true
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            ZStack {
+                if isLoading {
+                    ProgressView().tint(AppColors.bgBase)
+                } else {
+                    Text(title).font(AppFont.heading(16))
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 16)
+            .foregroundStyle(AppColors.bgBase)
+            .background(
+                AppColors.accent.opacity(enabled ? 1 : 0.4),
+                in: RoundedRectangle(cornerRadius: 14)
+            )
+        }
+        .buttonStyle(PressableButtonStyle())
+        .disabled(!enabled || isLoading)
+    }
+}
+
+struct PressableButtonStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed && !reduceMotion ? AppMotion.pressScale : 1)
+            .animation(AppMotion.press, value: configuration.isPressed)
+    }
+}
