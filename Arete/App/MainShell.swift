@@ -5,7 +5,16 @@ import SwiftUI
 /// stay alive so each keeps its own navigation + scroll state.
 struct MainShell: View {
     @Environment(AuthController.self) private var auth
-    @State private var tab = 0
+    @State private var tab: Int
+
+    init() {
+        #if DEBUG
+        // QA hook: `simctl launch <dev> com.dario.arete -startTab 3` opens on a tab.
+        _tab = State(initialValue: UserDefaults.standard.integer(forKey: "startTab"))
+        #else
+        _tab = State(initialValue: 0)
+        #endif
+    }
 
     var body: some View {
         if let uid = auth.currentUserId {

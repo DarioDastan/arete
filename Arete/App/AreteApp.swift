@@ -3,6 +3,7 @@ import SwiftUI
 @main
 struct AreteApp: App {
     @State private var auth = AuthController()
+    @State private var subs = SubscriptionController()
 
     var body: some Scene {
         WindowGroup {
@@ -11,10 +12,10 @@ struct AreteApp: App {
                 if let screen = UserDefaults.standard.string(forKey: "startScreen") {
                     DebugStartScreen(name: screen)
                 } else {
-                    RootView().environment(auth)
+                    RootView().environment(auth).environment(subs)
                 }
                 #else
-                RootView().environment(auth)
+                RootView().environment(auth).environment(subs)
                 #endif
             }
             .preferredColorScheme(.dark)
@@ -49,9 +50,11 @@ private struct DebugStartScreen: View {
                     Exercise(name: "Plank", type: .time, muscles: ["Abs"]),
                 ]
             ))
+            .environment(AuthController())
         case "summary", "summaryOffline":
             NavigationStack {
                 PostSessionSummaryView(summary: SessionSummary(
+                    sessionId: nil,
                     templateName: "Push Day", totalVolumeKg: 4820, exerciseCount: 4, setCount: 12,
                     improvements: [
                         ("Barbell Bench Press", "+2.5 kg top set"),
@@ -60,7 +63,31 @@ private struct DebugStartScreen: View {
                     ],
                     wasSavedOffline: name == "summaryOffline"
                 ), onDone: {})
-            }.tint(AppColors.textHigh)
+            }
+            .environment(AuthController())
+            .tint(AppColors.textHigh)
+        case "summaryShare":
+            // Share block visible (sessionId set), posting disabled off-network.
+            NavigationStack {
+                PostSessionSummaryView(summary: SessionSummary(
+                    sessionId: UUID(),
+                    templateName: "Push Day", totalVolumeKg: 4820, exerciseCount: 4, setCount: 12,
+                    improvements: [("Barbell Bench Press", "+2.5 kg top set")],
+                    wasSavedOffline: false
+                ), onDone: {})
+            }
+            .environment(AuthController())
+            .tint(AppColors.textHigh)
+        case "friends":
+            NavigationStack { FriendsView() }
+                .environment(AuthController())
+                .tint(AppColors.textHigh)
+        case "paywall":
+            PaywallView()
+                .environment(AuthController())
+                .environment(SubscriptionController())
+        case "deleteAccount":
+            Text("").sheet(isPresented: .constant(true)) { DeleteAccountSheet() }
         case "settings":
             NavigationStack { SettingsView() }
                 .environment(AuthController())

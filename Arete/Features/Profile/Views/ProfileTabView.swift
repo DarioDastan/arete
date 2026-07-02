@@ -11,33 +11,46 @@ struct ProfileTabView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
-                VStack(alignment: .leading, spacing: 6) {
-                    Kicker(text: "Profile")
-                    Text(vm.username.map { "@\($0)" } ?? "Athlete")
-                        .font(AppFont.display(32))
-                        .foregroundStyle(AppColors.textHigh)
-                        .displayTracking(32)
-                        .lineLimit(1)
+                HStack(alignment: .center, spacing: 16) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Kicker(text: "Profile")
+                        Text(vm.username.map { "@\($0)" } ?? "Athlete")
+                            .font(AppFont.display(32))
+                            .foregroundStyle(AppColors.textHigh)
+                            .displayTracking(32)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                        if let bio = vm.profile?.bio, !bio.isEmpty {
+                            Text(bio)
+                                .font(AppFont.body(13))
+                                .foregroundStyle(AppColors.textMid)
+                                .lineLimit(2)
+                        }
+                    }
+                    Spacer(minLength: 12)
+                    AvatarView(username: vm.username ?? "A",
+                               urlString: vm.profile?.avatarURL, size: 64)
                 }
                 .padding(.top, 8)
                 .appear(0)
 
                 statsRow.appear(1)
 
-                NavigationLink { SettingsView() } label: {
-                    HStack {
-                        Text("Settings")
-                            .font(AppFont.heading(15))
-                            .foregroundStyle(AppColors.textHigh)
-                        Spacer()
-                        Image(systemName: "chevron.right")
-                            .font(.system(size: 13, weight: .semibold))
-                            .foregroundStyle(AppColors.textLow)
+                VStack(spacing: 0) {
+                    NavigationLink {
+                        EditProfileView(userId: vm.userId, initial: vm.profile) {
+                            Task { await vm.load() }
+                        }
+                    } label: {
+                        navRow("Edit profile")
                     }
-                    .padding(.vertical, 14)
-                    .contentShape(Rectangle())
+                    .buttonStyle(PressableButtonStyle())
+                    HairlineRule()
+                    NavigationLink { SettingsView() } label: {
+                        navRow("Settings")
+                    }
+                    .buttonStyle(PressableButtonStyle())
                 }
-                .buttonStyle(PressableButtonStyle())
                 .appear(2)
 
                 Spacer(minLength: 0)
@@ -48,6 +61,20 @@ struct ProfileTabView: View {
         .frame(maxWidth: .infinity, alignment: .topLeading)
         .background(AppColors.bgBase.ignoresSafeArea())
         .task { await vm.load() }
+    }
+
+    private func navRow(_ title: String) -> some View {
+        HStack {
+            Text(title)
+                .font(AppFont.heading(15))
+                .foregroundStyle(AppColors.textHigh)
+            Spacer()
+            Image(systemName: "chevron.right")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(AppColors.textLow)
+        }
+        .padding(.vertical, 14)
+        .contentShape(Rectangle())
     }
 
     private var statsRow: some View {

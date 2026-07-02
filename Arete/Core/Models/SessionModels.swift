@@ -39,6 +39,9 @@ struct SavedSet: Codable {
 
 /// Post-session summary: total volume + which exercises improved vs last time.
 struct SessionSummary {
+    /// Server id of the saved session — nil when it went to the outbox, in
+    /// which case posting to the feed isn't available yet.
+    var sessionId: UUID?
     let templateName: String
     let totalVolumeKg: Double
     let exerciseCount: Int

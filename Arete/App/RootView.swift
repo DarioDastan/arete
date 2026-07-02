@@ -15,7 +15,7 @@ struct RootView: View {
             case .needsUsername:
                 UsernameGateView(userId: auth.currentUserId ?? UUID())
             case .ready:
-                MainShell()
+                SubscriptionGate()
             }
         }
         .animation(AppMotion.standard, value: phaseKey)
@@ -41,6 +41,29 @@ struct LoadingView: View {
                 .font(AppFont.display(44))
                 .tracking(2)
                 .foregroundStyle(AppColors.textHigh)
+        }
+    }
+}
+
+
+/// Hard paywall gate: while billing is enabled, `ready` users without the
+/// `pro` entitlement land on the paywall. With no SDK key it passes through.
+struct SubscriptionGate: View {
+    @Environment(AuthController.self) private var auth
+    @Environment(SubscriptionController.self) private var subs
+
+    var body: some View {
+        Group {
+            if !SubscriptionConfig.isEnabled || subs.hasAccess {
+                MainShell()
+            } else if !subs.isResolved {
+                LoadingView()
+            } else {
+                PaywallView()
+            }
+        }
+        .task(id: auth.currentUserId) {
+            if let id = auth.currentUserId { await subs.bind(userId: id) }
         }
     }
 }

@@ -1,9 +1,19 @@
+import PhotosUI
 import SwiftUI
 
-/// Shown after finishing: total volume + the exercises that improved vs last time.
+/// Shown after finishing: total volume, the exercises that improved vs last
+/// time, and an optional share step (photo + post to feed). Private by default.
 struct PostSessionSummaryView: View {
+    @Environment(AuthController.self) private var auth
+
     let summary: SessionSummary
     let onDone: () -> Void
+
+    @State private var photoItem: PhotosPickerItem?
+    @State private var photoData: Data?
+    @State private var isPosting = false
+    @State private var posted = false
+    @State private var postError: String?
 
     private var unit: WeightUnit { UnitStore.shared.unit }
 
@@ -25,6 +35,8 @@ struct PostSessionSummaryView: View {
 
                 improvementsBlock.appear(2)
 
+                if summary.sessionId != nil { shareBlock.appear(3) }
+
                 Spacer(minLength: 0)
             }
             .padding(24)
@@ -32,11 +44,18 @@ struct PostSessionSummaryView: View {
         .background(AppColors.bgBase.ignoresSafeArea())
         .navigationBarBackButtonHidden(true)
         .safeAreaInset(edge: .bottom) {
-            PrimaryButton(title: "Done", action: onDone)
+            PrimaryButton(title: posted ? "Done" : "Keep private", action: onDone)
                 .padding(.horizontal, 24)
                 .padding(.top, 10)
                 .padding(.bottom, 8)
                 .background(.ultraThinMaterial)
+        }
+        .onChange(of: photoItem) {
+            Task {
+                guard let item = photoItem,
+                      let raw = try? await item.loadTransferable(type: Data.self) else { return }
+                photoData = ImageCompressor.jpegData(from: raw)
+            }
         }
     }
 
@@ -97,6 +116,108 @@ struct PostSessionSummaryView: View {
                     }
                 }
             }
+        }
+    }
+
+    // MARK: - Share
+
+    @ViewBuilder
+    private var shareBlock: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Kicker(text: "Share")
+            if posted {
+                HStack(spacing: 10) {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(AppColors.textHigh)
+                    Text("Posted to your feed.")
+                        .font(AppFont.body(15))
+                        .foregroundStyle(AppColors.textMid)
+                }
+                .padding(.vertical, 4)
+            } else {
+                photoRow
+
+                GhostButton(title: isPosting ? "Posting…" : "Post to feed",
+                            icon: isPosting ? nil : "arrow.up.circle") {
+                    Task { await post() }
+                }
+                .disabled(isPosting)
+
+                if let postError {
+                    Text(postError)
+                        .font(AppFont.caption(12))
+                        .foregroundStyle(AppColors.textLow)
+                }
+
+                Text("Only friends see your posts. Progress is saved either way.")
+                    .font(AppFont.caption(12))
+                    .foregroundStyle(AppColors.textLow)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var photoRow: some View {
+        if let photoData, let image = UIImage(data: photoData) {
+            ZStack(alignment: .topTrailing) {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 200)
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(AppColors.hairline, lineWidth: 1))
+                Button {
+                    self.photoData = nil
+                    photoItem = nil
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 12, weight: .bold))
+                        .foregroundStyle(AppColors.textHigh)
+                        .frame(width: 30, height: 30)
+                        .background(.ultraThinMaterial, in: Circle())
+                }
+                .buttonStyle(PressableButtonStyle())
+                .padding(8)
+            }
+        } else {
+            PhotosPicker(selection: $photoItem, matching: .images) {
+                HStack(spacing: 10) {
+                    Image(systemName: "camera")
+                        .font(.system(size: 15, weight: .semibold))
+                    Text("Add a photo")
+                        .font(AppFont.heading(14))
+                    Spacer(minLength: 0)
+                    Text("Optional")
+                        .font(AppFont.caption(12))
+                        .foregroundStyle(AppColors.textLow)
+                }
+                .foregroundStyle(AppColors.textMid)
+                .padding(16)
+                .background(AppColors.surface, in: RoundedRectangle(cornerRadius: 12))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 12)
+                        .stroke(AppColors.hairline, style: StrokeStyle(lineWidth: 1, dash: [5, 4]))
+                )
+            }
+            .buttonStyle(PressableButtonStyle())
+        }
+    }
+
+    private func post() async {
+        guard let sessionId = summary.sessionId, let userId = auth.currentUserId else { return }
+        isPosting = true
+        defer { isPosting = false }
+        do {
+            if let photoData {
+                try await SocialService.uploadSessionPhoto(photoData, sessionId: sessionId, userId: userId)
+            }
+            try await SocialService.shareSession(id: sessionId)
+            postError = nil
+            posted = true
+        } catch {
+            postError = "Couldn't post right now. Check your connection and try again."
         }
     }
 }

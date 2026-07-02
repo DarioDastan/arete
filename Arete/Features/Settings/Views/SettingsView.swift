@@ -5,6 +5,7 @@ struct SettingsView: View {
     @Environment(AuthController.self) private var auth
     @Bindable private var units = UnitStore.shared
     @Bindable private var reminders = ReminderStore.shared
+    @State private var showDeleteAccount = false
 
     var body: some View {
         ScrollView {
@@ -51,6 +52,17 @@ struct SettingsView: View {
                 .buttonStyle(PressableButtonStyle())
                 .appear(4)
 
+                Button { showDeleteAccount = true } label: {
+                    Text("Delete account")
+                        .font(AppFont.body(13))
+                        .foregroundStyle(AppColors.textLow)
+                        .frame(maxWidth: .infinity)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .appear(5)
+
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 20)
@@ -58,6 +70,9 @@ struct SettingsView: View {
         }
         .background(AppColors.bgBase.ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $showDeleteAccount) {
+            DeleteAccountSheet()
+        }
     }
 
     private var unitsSection: some View {

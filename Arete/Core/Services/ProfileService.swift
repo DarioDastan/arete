@@ -48,3 +48,48 @@ enum ProfileService {
         return text.contains("23505") || text.contains("duplicate")
     }
 }
+
+extension ProfileService {
+    /// The user's whole profile row.
+    static func fetchProfile(userId: UUID) async throws -> Profile? {
+        let rows: [Profile] = try await SupabaseManager.shared.client
+            .from("profiles")
+            .select("id, username, bio, avatar_url")
+            .eq("id", value: userId.uuidString)
+            .execute()
+            .value
+        return rows.first
+    }
+
+    /// Update username + bio (avatar goes through `SocialService.uploadAvatar`).
+    static func updateProfile(userId: UUID, username: String, bio: String?) async throws {
+        struct Patch: Encodable {
+            let username: String
+            let bio: String?
+        }
+        try await SupabaseManager.shared.client
+            .from("profiles")
+            .update(Patch(username: username, bio: bio))
+            .eq("id", value: userId.uuidString)
+            .execute()
+    }
+}
+
+extension ProfileService {
+    /// Permanently deletes the signed-in user's account via the
+    /// `delete-account` edge function, then signs out locally.
+    static func deleteAccount() async throws {
+        struct Reply: Decodable {
+            let ok: Bool
+            let error: String?
+        }
+        let reply: Reply = try await SupabaseManager.shared.client.functions
+            .invoke("delete-account")
+        guard reply.ok else {
+            throw NSError(domain: "ProfileService", code: 1, userInfo: [
+                NSLocalizedDescriptionKey: reply.error ?? "Deletion failed",
+            ])
+        }
+        try? await SupabaseManager.shared.client.auth.signOut()
+    }
+}

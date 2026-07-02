@@ -220,10 +220,11 @@ final class ActiveSessionViewModel {
         isSaving = true
         defer { isSaving = false }
         var savedOffline = false
+        var savedSessionId: UUID?
         do {
-            try await SessionService.save(userId: userId, templateId: templateId,
-                                          templateName: templateName, totalVolumeKg: totalVolume,
-                                          sets: saved)
+            savedSessionId = try await SessionService.save(userId: userId, templateId: templateId,
+                                                           templateName: templateName,
+                                                           totalVolumeKg: totalVolume, sets: saved)
         } catch {
             // Network/save failure: queue it so the workout is never lost, and
             // still show the summary. It syncs on the next successful flush.
@@ -239,6 +240,7 @@ final class ActiveSessionViewModel {
         // is no longer needed.
         DraftStore.clear()
         summary = SessionSummary(
+            sessionId: savedSessionId,
             templateName: templateName,
             totalVolumeKg: totalVolume,
             exerciseCount: exerciseCount,
