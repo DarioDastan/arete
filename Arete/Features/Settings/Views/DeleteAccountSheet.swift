@@ -16,7 +16,7 @@ struct DeleteAccountSheet: View {
             VStack(alignment: .leading, spacing: 8) {
                 Kicker(text: "Danger zone")
                 Text("Delete account")
-                    .font(AppFont.display(30))
+                    .font(AppFont.editorial(30))
                     .foregroundStyle(AppColors.textHigh)
                     .displayTracking(30)
             }

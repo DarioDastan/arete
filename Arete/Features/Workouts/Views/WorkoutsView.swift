@@ -14,7 +14,7 @@ struct WorkoutsView: View {
             VStack(alignment: .leading, spacing: 6) {
                 Kicker(text: "System Library")
                 Text("Templates")
-                    .font(AppFont.display(34))
+                    .font(AppFont.editorial(34))
                     .foregroundStyle(AppColors.textHigh)
                     .displayTracking(34)
             }

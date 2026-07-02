@@ -14,7 +14,7 @@ struct ProgressTabView: View {
             VStack(alignment: .leading, spacing: 6) {
                 Kicker(text: "Analytics")
                 Text("Progress")
-                    .font(AppFont.display(34))
+                    .font(AppFont.editorial(34))
                     .foregroundStyle(AppColors.textHigh)
                     .displayTracking(34)
             }

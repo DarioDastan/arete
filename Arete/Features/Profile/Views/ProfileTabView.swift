@@ -15,7 +15,7 @@ struct ProfileTabView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Kicker(text: "Profile")
                         Text(vm.username.map { "@\($0)" } ?? "Athlete")
-                            .font(AppFont.display(32))
+                            .font(AppFont.editorial(32))
                             .foregroundStyle(AppColors.textHigh)
                             .displayTracking(32)
                             .lineLimit(1)

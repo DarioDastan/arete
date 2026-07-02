@@ -21,7 +21,7 @@ struct StatBadge: View {
         Text(text.uppercased())
             .font(AppFont.custom(10.5, .semibold))
             .tracking(1.2)
-            .foregroundStyle(filled ? AppColors.bgBase : AppColors.textMid)
+            .foregroundStyle(filled ? AppColors.onAccent : AppColors.textMid)
             .padding(.horizontal, 10)
             .padding(.vertical, 5)
             .background(filled ? AppColors.accent : Color.clear, in: Capsule())
@@ -138,14 +138,14 @@ struct PrimaryButton: View {
         Button(action: action) {
             ZStack {
                 if isLoading {
-                    ProgressView().tint(AppColors.bgBase)
+                    ProgressView().tint(AppColors.onAccent)
                 } else {
                     Text(title).font(AppFont.heading(16))
                 }
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 16)
-            .foregroundStyle(AppColors.bgBase)
+            .foregroundStyle(AppColors.onAccent)
             .background(
                 AppColors.accent.opacity(enabled ? 1 : 0.4),
                 in: RoundedRectangle(cornerRadius: 10)
@@ -205,7 +205,7 @@ struct FilterChip: View {
         Button(action: action) {
             Text(title)
                 .font(AppFont.body(14))
-                .foregroundStyle(isSelected ? AppColors.bgBase : AppColors.textMid)
+                .foregroundStyle(isSelected ? AppColors.onAccent : AppColors.textMid)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 9)
                 .background(

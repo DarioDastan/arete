@@ -37,7 +37,7 @@ struct FeedView: View {
             VStack(alignment: .leading, spacing: 6) {
                 Kicker(text: "Community")
                 Text("Feed")
-                    .font(AppFont.display(34))
+                    .font(AppFont.editorial(34))
                     .foregroundStyle(AppColors.textHigh)
                     .displayTracking(34)
             }
@@ -55,7 +55,7 @@ struct FeedView: View {
                     if vm.pendingRequestCount > 0 {
                         Text("\(vm.pendingRequestCount)")
                             .font(AppFont.heading(11))
-                            .foregroundStyle(AppColors.bgBase)
+                            .foregroundStyle(AppColors.onAccent)
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
                             .background(AppColors.accent, in: Capsule())
@@ -116,7 +116,7 @@ struct FeedView: View {
                 NavigationLink { FriendsView() } label: {
                     Text("Find friends")
                         .font(AppFont.heading(14))
-                        .foregroundStyle(AppColors.bgBase)
+                        .foregroundStyle(AppColors.onAccent)
                         .padding(.horizontal, 22)
                         .padding(.vertical, 11)
                         .background(AppColors.accent, in: Capsule())
@@ -198,7 +198,7 @@ struct FeedPostView: View {
     private var sessionBlock: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(item.templateName)
-                .font(AppFont.display(24))
+                .font(AppFont.editorial(24))
                 .foregroundStyle(AppColors.textHigh)
                 .displayTracking(24)
                 .lineLimit(1)
@@ -242,7 +242,7 @@ struct FeedPostView: View {
                         Text("\(item.likeCount)").font(AppFont.stat(14)).monospacedDigit()
                     }
                 }
-                .foregroundStyle(item.likedByMe ? AppColors.textHigh : AppColors.textLow)
+                .foregroundStyle(item.likedByMe ? AppColors.accentSoft : AppColors.textLow)
                 .frame(minHeight: 32)
             }
             .buttonStyle(PressableButtonStyle())

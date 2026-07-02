@@ -38,7 +38,7 @@ struct EditProfileView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Kicker(text: "Profile")
                     Text("Edit profile")
-                        .font(AppFont.display(32))
+                        .font(AppFont.editorial(32))
                         .foregroundStyle(AppColors.textHigh)
                         .displayTracking(32)
                 }
@@ -122,7 +122,7 @@ struct EditProfileView: View {
                     }
                     Image(systemName: "camera.fill")
                         .font(.system(size: 10, weight: .bold))
-                        .foregroundStyle(AppColors.bgBase)
+                        .foregroundStyle(AppColors.onAccent)
                         .frame(width: 24, height: 24)
                         .background(AppColors.accent, in: Circle())
                 }

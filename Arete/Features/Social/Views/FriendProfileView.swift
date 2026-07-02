@@ -46,7 +46,7 @@ struct FriendProfileView: View {
                 AvatarView(username: user.username, urlString: user.avatarURL, size: 64)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(user.username)
-                        .font(AppFont.display(26))
+                        .font(AppFont.editorial(26))
                         .foregroundStyle(AppColors.textHigh)
                         .displayTracking(26)
                         .lineLimit(1)

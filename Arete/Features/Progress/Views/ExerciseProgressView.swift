@@ -37,7 +37,7 @@ struct ExerciseProgressView: View {
             VStack(alignment: .leading, spacing: 6) {
                 Kicker(text: vm.exercise.type.label)
                 Text(vm.exercise.name)
-                    .font(AppFont.display(30))
+                    .font(AppFont.editorial(30))
                     .foregroundStyle(AppColors.textHigh)
                     .displayTracking(30)
                     .lineLimit(2)
@@ -80,15 +80,15 @@ struct ExerciseProgressView: View {
     private func chart(_ points: [ExercisePerformance]) -> some View {
         Chart(points) { p in
             AreaMark(x: .value("Date", p.date), y: .value(vm.metricLabel, vm.chartValue(p)))
-                .foregroundStyle(.linearGradient(colors: [AppColors.textHigh.opacity(0.14), .clear],
+                .foregroundStyle(.linearGradient(colors: [AppColors.accentSoft.opacity(0.16), .clear],
                                                  startPoint: .top, endPoint: .bottom))
                 .interpolationMethod(.monotone)
             LineMark(x: .value("Date", p.date), y: .value(vm.metricLabel, vm.chartValue(p)))
-                .foregroundStyle(AppColors.textHigh)
+                .foregroundStyle(AppColors.accentSoft)
                 .lineStyle(StrokeStyle(lineWidth: 2))
                 .interpolationMethod(.monotone)
             PointMark(x: .value("Date", p.date), y: .value(vm.metricLabel, vm.chartValue(p)))
-                .foregroundStyle(AppColors.textHigh)
+                .foregroundStyle(AppColors.accentSoft)
                 .symbolSize(24)
         }
         .chartYScale(domain: .automatic(includesZero: false))

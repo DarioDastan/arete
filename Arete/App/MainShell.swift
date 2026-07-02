@@ -35,7 +35,7 @@ struct MainShell: View {
                     NavigationStack { ProfileTabView(userId: uid) }
                 }
             }
-            .tint(AppColors.textHigh)
+            .tint(AppColors.accentSoft)
             .minimizeTabBarOnScroll()
         } else {
             LoadingView()

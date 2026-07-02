@@ -25,3 +25,13 @@ extension View {
     /// Tight editorial tracking for oversized display headings (≈ −0.04em).
     func displayTracking(_ size: CGFloat) -> some View { self.tracking(-size * 0.04) }
 }
+
+extension AppFont {
+    /// Playfair Display — bundled variable serif for editorial display headings
+    /// (Midnight Blue system). Text headings only; numbers stay on Sora.
+    static let serifFamily = "Playfair Display"
+
+    static func editorial(_ size: CGFloat, _ weight: Font.Weight = .heavy) -> Font {
+        Font.custom(serifFamily, size: size).weight(weight)
+    }
+}

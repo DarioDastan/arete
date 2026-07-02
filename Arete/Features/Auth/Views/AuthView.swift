@@ -77,7 +77,7 @@ struct AuthView: View {
                 Kicker(text: "Arete")
             }
             Text(vm.mode == .signIn ? "Welcome\nback." : "Lift more\nover time.")
-                .font(AppFont.display(44))
+                .font(AppFont.editorial(44))
                 .foregroundStyle(AppColors.textHigh)
                 .displayTracking(44)
                 .lineSpacing(2)

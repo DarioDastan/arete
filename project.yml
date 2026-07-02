@@ -42,6 +42,7 @@ targets:
           - UIInterfaceOrientationPortrait
         UIAppFonts:
           - Sora.ttf
+          - PlayfairDisplay.ttf
     dependencies:
       - package: Supabase
         product: Supabase

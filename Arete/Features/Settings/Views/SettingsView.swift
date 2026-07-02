@@ -13,7 +13,7 @@ struct SettingsView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Kicker(text: "Preferences")
                     Text("Settings")
-                        .font(AppFont.display(32))
+                        .font(AppFont.editorial(32))
                         .foregroundStyle(AppColors.textHigh)
                         .displayTracking(32)
                 }

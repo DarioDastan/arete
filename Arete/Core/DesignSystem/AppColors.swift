@@ -1,23 +1,31 @@
 import SwiftUI
 
-/// Space Black — monochrome palette (platinum/grey on near-black).
-/// Greyscale accent, NOT a purple gradient. Single source of truth for color.
+/// Midnight Blue — Space Black base with a cool tint and an electric-blue
+/// accent pair (Stitch "Midnight Blue" system). Single source of truth.
 enum AppColors {
-    // Tonal ramp (Stitch "Space Black"): deep OLED base → graphite containers.
+    // Tonal ramp: deep OLED base → cool graphite containers.
     static let bgBase      = Color(hex: 0x050505)  // space-black canvas
-    static let bgElevated  = Color(hex: 0x131313)  // nav bars / elevated chrome
-    static let surface     = Color(hex: 0x171717)  // graphite cards (Level 1)
-    static let surfaceHigh = Color(hex: 0x201F1F)  // containers / inputs
-    static let surfaceHighest = Color(hex: 0x2A2A2A) // raised / selected
+    static let bgElevated  = Color(hex: 0x131314)  // nav bars / elevated chrome
+    static let surface     = Color(hex: 0x171718)  // graphite cards (Level 1)
+    static let surfaceHigh = Color(hex: 0x201F20)  // containers / inputs
+    static let surfaceHighest = Color(hex: 0x2A2A2B) // raised / selected
 
-    static let textHigh   = Color(hex: 0xF5F5F5)   // platinum, primary text
-    static let textMid    = Color(hex: 0xC4C7C8)   // on-surface-variant, secondary
-    static let textLow    = Color(hex: 0x8E9192)   // outline, tertiary / labels
-    static let silver     = Color(hex: 0xA3A3A3)   // kicker / accent labels
+    static let textHigh   = Color(hex: 0xE5E2E3)   // cool platinum, primary text
+    static let textMid    = Color(hex: 0xC4C5D9)   // cool silver, secondary
+    static let textLow    = Color(hex: 0x8E90A2)   // slate, tertiary / labels
+    static let silver     = Color(hex: 0xA3A6B8)   // kicker labels
 
-    static let hairline   = Color(hex: 0x262626)   // 0.5–1px rules
-    static let border     = Color(hex: 0x404040)   // outlined elements / modals
-    static let accent     = Color(hex: 0xF5F5F5)   // platinum (solid buttons)
+    static let hairline   = Color(hex: 0x262629)   // 0.5–1px rules
+    static let border     = Color(hex: 0x434656)   // outlined elements / modals
+
+    /// Soft periwinkle — highlighted kickers, active states, badges, chart line.
+    static let accentSoft  = Color(hex: 0xB8C3FF)
+    /// Electric blue — primary CTA fill (near-white text on top).
+    static let accentVivid = Color(hex: 0x2E5BFF)
+    /// Legacy solid-button fill: now the vivid accent.
+    static let accent      = accentVivid
+    /// Text/icon color placed ON the accent fill.
+    static let onAccent    = Color(hex: 0xF2F4FF)
 }
 
 extension Color {

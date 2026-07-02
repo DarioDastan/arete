@@ -19,7 +19,7 @@ struct UsernameGateView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Kicker(text: "One last thing")
                     Text("Choose a\nusername")
-                        .font(AppFont.display(38))
+                        .font(AppFont.editorial(38))
                         .foregroundStyle(AppColors.textHigh)
                     Text("This is how friends find you. You can't change it later, so pick well.")
                         .font(AppFont.body(15))

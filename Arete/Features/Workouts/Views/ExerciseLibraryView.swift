@@ -78,7 +78,7 @@ struct ExerciseLibraryView: View {
         VStack(alignment: .leading, spacing: 6) {
             if !isPicking {
                 Text("Exercise library")
-                    .font(AppFont.display(34))
+                    .font(AppFont.editorial(34))
                     .foregroundStyle(AppColors.textHigh)
             }
             Text("^[\(vm.results.count) exercise](inflect: true)")

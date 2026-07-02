@@ -11,7 +11,7 @@ struct FriendsView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Kicker(text: "Community")
                     Text("Friends")
-                        .font(AppFont.display(32))
+                        .font(AppFont.editorial(32))
                         .foregroundStyle(AppColors.textHigh)
                         .displayTracking(32)
                 }
@@ -205,7 +205,7 @@ struct FriendsView: View {
         Button(action: action) {
             Text(title)
                 .font(AppFont.heading(13))
-                .foregroundStyle(filled ? AppColors.bgBase : AppColors.textMid)
+                .foregroundStyle(filled ? AppColors.onAccent : AppColors.textMid)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 8)
                 .background(filled ? AppColors.accent : Color.clear, in: Capsule())

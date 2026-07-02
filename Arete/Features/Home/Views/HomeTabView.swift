@@ -76,9 +76,9 @@ struct HomeTabView: View {
 
     private var hero: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Kicker(text: "Training Pulse")
+            Kicker(text: "Training Pulse", color: AppColors.accentSoft)
             Text(vm.streak > 0 ? "Current\nstreak: \(vm.streak) day\(vm.streak == 1 ? "" : "s")" : "Ready to\ntrain?")
-                .font(AppFont.display(42))
+                .font(AppFont.editorial(42))
                 .foregroundStyle(AppColors.textHigh)
                 .displayTracking(42)
                 .lineSpacing(-2)
@@ -145,7 +145,7 @@ struct HomeTabView: View {
                         Button { resumingSession = true } label: {
                             Text("Resume")
                                 .font(AppFont.heading(14))
-                                .foregroundStyle(AppColors.bgBase)
+                                .foregroundStyle(AppColors.onAccent)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 12)
                                 .background(AppColors.accent, in: RoundedRectangle(cornerRadius: 10))

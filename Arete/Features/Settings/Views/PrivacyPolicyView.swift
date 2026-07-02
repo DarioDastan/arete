@@ -8,7 +8,7 @@ struct PrivacyPolicyView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Kicker(text: "Legal")
                     Text("Privacy")
-                        .font(AppFont.display(32))
+                        .font(AppFont.editorial(32))
                         .foregroundStyle(AppColors.textHigh)
                         .displayTracking(32)
                 }

@@ -15,7 +15,7 @@ struct WorkoutDetailView: View {
             VStack(alignment: .leading, spacing: 20) {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(template.name)
-                        .font(AppFont.display(34))
+                        .font(AppFont.editorial(34))
                         .foregroundStyle(AppColors.textHigh)
                     Text(template.exerciseCountLabel)
                         .font(AppFont.body(14))

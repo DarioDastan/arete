@@ -187,7 +187,7 @@ struct SessionDetailView: View {
             } label: {
                 Image(systemName: "arrow.up")
                     .font(.system(size: 15, weight: .bold))
-                    .foregroundStyle(AppColors.bgBase)
+                    .foregroundStyle(AppColors.onAccent)
                     .frame(width: 38, height: 38)
                     .background(
                         AppColors.accent.opacity(

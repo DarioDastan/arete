@@ -20,9 +20,9 @@ struct PaywallView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 28) {
                     VStack(alignment: .leading, spacing: 10) {
-                        Kicker(text: "Arete Pro")
+                        Kicker(text: "Arete Pro", color: AppColors.accentSoft)
                         Text("Train with\nintent.")
-                            .font(AppFont.display(40))
+                            .font(AppFont.editorial(40))
                             .foregroundStyle(AppColors.textHigh)
                             .displayTracking(40)
                             .lineSpacing(2)

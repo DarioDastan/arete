@@ -21,9 +21,9 @@ struct PostSessionSummaryView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Kicker(text: "Session complete")
+                    Kicker(text: "Session complete", color: AppColors.accentSoft)
                     Text(summary.templateName)
-                        .font(AppFont.display(34))
+                        .font(AppFont.editorial(34))
                         .foregroundStyle(AppColors.textHigh)
                         .displayTracking(34)
                 }
@@ -109,7 +109,7 @@ struct PostSessionSummaryView: View {
                             Spacer(minLength: 12)
                             Text(item.detail)
                                 .font(AppFont.heading(15))
-                                .foregroundStyle(AppColors.textHigh)
+                                .foregroundStyle(AppColors.accentSoft)
                                 .monospacedDigit()
                         }
                         .padding(.vertical, 13)

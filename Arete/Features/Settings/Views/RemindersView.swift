@@ -12,7 +12,7 @@ struct RemindersView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Kicker(text: "Notifications")
                     Text("Reminders")
-                        .font(AppFont.display(32))
+                        .font(AppFont.editorial(32))
                         .foregroundStyle(AppColors.textHigh)
                         .displayTracking(32)
                 }
@@ -126,7 +126,7 @@ private struct DayChip: View {
         Button(action: action) {
             Text(label)
                 .font(AppFont.heading(15))
-                .foregroundStyle(isOn ? AppColors.bgBase : AppColors.textMid)
+                .foregroundStyle(isOn ? AppColors.onAccent : AppColors.textMid)
                 .frame(maxWidth: .infinity)
                 .frame(height: 44)
                 .background(isOn ? AppColors.accent : AppColors.surface, in: Circle())

@@ -115,9 +115,9 @@ struct ActiveSessionView: View {
 
     private var titleBlock: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Kicker(text: "Current Session")
+            Kicker(text: "Current Session", color: AppColors.accentSoft)
             Text(vm.templateName)
-                .font(AppFont.display(30))
+                .font(AppFont.editorial(30))
                 .foregroundStyle(AppColors.textHigh)
                 .displayTracking(30)
         }
