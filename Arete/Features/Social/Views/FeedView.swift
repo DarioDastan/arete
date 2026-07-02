@@ -5,6 +5,7 @@ import SwiftUI
 struct FeedView: View {
     @Environment(AuthController.self) private var auth
     @State private var vm = FeedViewModel()
+    @Namespace private var zoomNS
 
     var body: some View {
         ScrollView {
@@ -26,6 +27,7 @@ struct FeedView: View {
             }
         }
         .background(AppColors.bgBase.ignoresSafeArea())
+        .condensingHeader("Feed")
         .refreshable { if let id = auth.currentUserId { await vm.load(userId: id) } }
         .task(id: auth.currentUserId) { if let id = auth.currentUserId { await vm.load(userId: id) } }
     }
@@ -74,11 +76,13 @@ struct FeedView: View {
                 }
                 NavigationLink {
                     SessionDetailView(item: item, onChange: reload)
+                        .navigationTransition(.zoom(sourceID: item.id, in: zoomNS))
                 } label: {
                     FeedPostView(item: item, isMine: item.userId == auth.currentUserId) {
                         vm.toggleLike(item)
                     }
                 }
+                .matchedTransitionSource(id: item.id, in: zoomNS)
                 .buttonStyle(.plain)
                 .appear(index + 1)
             }

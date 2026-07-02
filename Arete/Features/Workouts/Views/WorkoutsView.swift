@@ -30,6 +30,7 @@ struct WorkoutsView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(AppColors.bgBase.ignoresSafeArea())
+        .condensingHeader("Workouts")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {

@@ -84,6 +84,7 @@ struct EditProfileView: View {
         }
         .background(AppColors.bgBase.ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.hidden, for: .tabBar)
         .safeAreaInset(edge: .bottom) {
             PrimaryButton(title: "Save", isLoading: isSaving, enabled: usernameValid) {
                 Task { await save() }

@@ -37,3 +37,38 @@ extension View {
     /// Staggered entrance animation. Pass the element's position for the cascade.
     func appear(_ index: Int = 0) -> some View { modifier(AppearModifier(index: index)) }
 }
+
+/// Scroll-aware condensed header: once the editorial in-content title scrolls
+/// away, a compact glass bar with the title fades in over the status area.
+/// Apply to the tab root's ScrollView.
+private struct CondensingHeaderModifier: ViewModifier {
+    let title: String
+    @State private var condensed = false
+
+    func body(content: Content) -> some View {
+        content
+            .onScrollGeometryChange(for: Bool.self) { geo in
+                geo.contentOffset.y + geo.contentInsets.top > 64
+            } action: { _, isPast in
+                withAnimation(AppMotion.standard) { condensed = isPast }
+            }
+            .overlay(alignment: .top) {
+                Text(title)
+                    .font(AppFont.heading(15))
+                    .foregroundStyle(AppColors.textHigh)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
+                    .background(.ultraThinMaterial, ignoresSafeAreaEdges: .top)
+                    .overlay(alignment: .bottom) { HairlineRule() }
+                    .opacity(condensed ? 1 : 0)
+                    .allowsHitTesting(false)
+            }
+    }
+}
+
+extension View {
+    /// Editorial title condenses into an inline glass header on scroll.
+    func condensingHeader(_ title: String) -> some View {
+        modifier(CondensingHeaderModifier(title: title))
+    }
+}

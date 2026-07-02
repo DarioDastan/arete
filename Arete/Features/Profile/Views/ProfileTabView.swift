@@ -60,6 +60,7 @@ struct ProfileTabView: View {
         }
         .frame(maxWidth: .infinity, alignment: .topLeading)
         .background(AppColors.bgBase.ignoresSafeArea())
+        .condensingHeader("Profile")
         .task { await vm.load() }
     }
 

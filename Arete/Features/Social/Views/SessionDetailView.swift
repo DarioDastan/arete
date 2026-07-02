@@ -45,6 +45,7 @@ struct SessionDetailView: View {
         }
         .background(AppColors.bgBase.ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.hidden, for: .tabBar)
         .toolbar { if vm.canModerate { moderationMenu } }
         .safeAreaInset(edge: .bottom) { composer }
         .task { await vm.load() }

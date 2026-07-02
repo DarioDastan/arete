@@ -9,6 +9,7 @@ struct FriendProfileView: View {
     let user: FriendUser
     let friendshipId: UUID?
 
+    @Namespace private var zoomNS
     @State private var posts: [FeedItem] = []
     @State private var isLoading = true
     @State private var showBlockConfirm = false
@@ -89,12 +90,14 @@ struct FriendProfileView: View {
                         if i > 0 { HairlineRule() }
                         NavigationLink {
                             SessionDetailView(item: item, onChange: { Task { await load() } })
+                                .navigationTransition(.zoom(sourceID: item.id, in: zoomNS))
                         } label: {
                             FeedPostView(item: item, isMine: false, showPreviews: false) {
                                 toggleLike(item)
                             }
                             .padding(.horizontal, -20)   // row handles its own inset
                         }
+                        .matchedTransitionSource(id: item.id, in: zoomNS)
                         .buttonStyle(.plain)
                     }
                 }

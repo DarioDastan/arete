@@ -30,6 +30,7 @@ struct ProgressTabView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(AppColors.bgBase.ignoresSafeArea())
+        .condensingHeader("Progress")
         .task { await vm.load() }   // refresh on each visit; sessions change
     }
 

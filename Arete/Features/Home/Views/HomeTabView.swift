@@ -40,6 +40,7 @@ struct HomeTabView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(AppColors.bgBase.ignoresSafeArea())
+        .condensingHeader("Arete")
         .fullScreenCover(isPresented: $resumingSession, onDismiss: refresh) {
             if let draft {
                 ActiveSessionView(draft: draft) { refresh() }
