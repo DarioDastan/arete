@@ -18,6 +18,18 @@ enum ProfileService {
         return !rows.isEmpty
     }
 
+    /// The user's username, or nil if no profile row exists yet.
+    static func fetchUsername(userId: UUID) async throws -> String? {
+        struct Row: Decodable { let username: String }
+        let rows: [Row] = try await db
+            .from("profiles")
+            .select("username")
+            .eq("id", value: userId.uuidString)
+            .execute()
+            .value
+        return rows.first?.username
+    }
+
     /// Creates the profile with the chosen username.
     static func createProfile(userId: UUID, username: String) async throws {
         struct NewProfile: Encodable {

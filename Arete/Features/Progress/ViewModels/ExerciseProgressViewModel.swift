@@ -1,0 +1,73 @@
+import Foundation
+import Observation
+
+/// Drives one exercise's progress detail: history within the selected time
+/// range, plus the values plotted on the chart (in the user's display unit).
+@MainActor
+@Observable
+final class ExerciseProgressViewModel {
+    let userId: UUID
+    let exercise: LoggedExercise
+    var range: ProgressRange = .threeMonths
+    var hasLoaded = false
+
+    /// All performances, oldest→newest.
+    private var all: [ExercisePerformance] = []
+
+    private var unit: WeightUnit { UnitStore.shared.unit }
+
+    init(userId: UUID, exercise: LoggedExercise) {
+        self.userId = userId
+        self.exercise = exercise
+    }
+
+    func load() async {
+        all = (try? await SessionService.exerciseHistory(userId: userId, exerciseName: exercise.name)) ?? []
+        hasLoaded = true
+    }
+
+    /// Performances within the selected range, oldest→newest (for the chart).
+    var pointsInRange: [ExercisePerformance] {
+        guard let days = range.days else { return all }
+        let cutoff = Calendar.current.date(byAdding: .day, value: -days, to: Date()) ?? .distantPast
+        return all.filter { $0.date >= cutoff }
+    }
+
+    /// Most-recent first (for the history list).
+    var historyInRange: [ExercisePerformance] { pointsInRange.reversed() }
+
+    // MARK: - Chart
+
+    var metricLabel: String {
+        switch exercise.type {
+        case .weightReps: return "Top set (\(unit.suffix))"
+        case .bodyweight: return "Best reps"
+        case .time:       return "Best time (sec)"
+        }
+    }
+
+    /// The value plotted for a performance, in the user's display unit.
+    func chartValue(_ p: ExercisePerformance) -> Double {
+        switch exercise.type {
+        case .weightReps: return WeightUnits.toDisplay(p.topWeightKg ?? 0, unit: unit)
+        case .bodyweight: return Double(p.bestReps ?? 0)
+        case .time:       return Double(p.bestDurationSeconds ?? 0)
+        }
+    }
+
+    // MARK: - History row summary
+
+    func summary(_ p: ExercisePerformance) -> String {
+        let sets = "\(p.setCount) set\(p.setCount == 1 ? "" : "s")"
+        switch exercise.type {
+        case .weightReps:
+            let top = WeightUnits.format(p.topWeightKg ?? 0, unit: unit)
+            let vol = WeightUnits.formatVolume(p.volumeKg, unit: unit)
+            return "\(top) top · \(sets) · \(vol)"
+        case .bodyweight:
+            return "best \(p.bestReps ?? 0) reps · \(sets)"
+        case .time:
+            return "best \(p.bestDurationSeconds ?? 0)s · \(sets)"
+        }
+    }
+}

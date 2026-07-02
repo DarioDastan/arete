@@ -15,7 +15,7 @@ struct RootView: View {
             case .needsUsername:
                 UsernameGateView(userId: auth.currentUserId ?? UUID())
             case .ready:
-                HomePlaceholderView()
+                MainShell()
             }
         }
         .animation(AppMotion.standard, value: phaseKey)

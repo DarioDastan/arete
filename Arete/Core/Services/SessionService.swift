@@ -67,6 +67,127 @@ enum SessionService {
         return sessionId
     }
 
+    // MARK: - Progress / analytics
+
+    private struct SessionMeta: Decodable { let id: UUID; let performed_at: String }
+    private struct HistorySetRow: Decodable {
+        let session_id: UUID
+        let exercise_name: String
+        let exercise_type: String
+        let set_number: Int
+        let weight_kg: Double?
+        let reps: Int?
+        let duration_seconds: Int?
+    }
+
+    /// Parses a PostgREST timestamptz (UTC, e.g. "2026-07-02T15:41:52.123456+00:00")
+    /// into a Date. Tolerant of any fractional-second precision.
+    private static let utcParser: DateFormatter = {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.timeZone = TimeZone(identifier: "UTC")
+        f.dateFormat = "yyyy-MM-dd'T'HH:mm:ss"
+        return f
+    }()
+    private static func parseDate(_ s: String) -> Date {
+        utcParser.date(from: String(s.prefix(19))) ?? Date()
+    }
+
+    private static func userSessions(userId: UUID) async throws -> [SessionMeta] {
+        try await db
+            .from("sessions")
+            .select("id,performed_at")
+            .eq("user_id", value: userId.uuidString)
+            .order("performed_at", ascending: false)
+            .execute()
+            .value
+    }
+
+    /// Every exercise the user has logged, most-recently-trained first.
+    static func loggedExercises(userId: UUID) async throws -> [LoggedExercise] {
+        let sessions = try await userSessions(userId: userId)
+        guard !sessions.isEmpty else { return [] }
+        let dateById = Dictionary(uniqueKeysWithValues: sessions.map { ($0.id, parseDate($0.performed_at)) })
+
+        let rows: [HistorySetRow] = try await db
+            .from("session_sets")
+            .select("session_id,exercise_name,exercise_type,set_number,weight_kg,reps,duration_seconds")
+            .in("session_id", values: sessions.map { $0.id.uuidString })
+            .execute()
+            .value
+
+        struct Acc { var type: ExerciseType; var last: Date; var sessions: Set<UUID> }
+        var byName: [String: Acc] = [:]
+        for row in rows {
+            guard let date = dateById[row.session_id] else { continue }
+            let type = ExerciseType(rawValue: row.exercise_type) ?? .weightReps
+            if var acc = byName[row.exercise_name] {
+                acc.last = max(acc.last, date)
+                acc.sessions.insert(row.session_id)
+                byName[row.exercise_name] = acc
+            } else {
+                byName[row.exercise_name] = Acc(type: type, last: date, sessions: [row.session_id])
+            }
+        }
+        return byName
+            .map { LoggedExercise(name: $0.key, type: $0.value.type,
+                                  lastPerformed: $0.value.last, sessionCount: $0.value.sessions.count) }
+            .sorted { $0.lastPerformed > $1.lastPerformed }
+    }
+
+    /// Every session in which `exerciseName` was performed, oldest→newest.
+    static func exerciseHistory(userId: UUID, exerciseName: String) async throws -> [ExercisePerformance] {
+        let sessions = try await userSessions(userId: userId)
+        guard !sessions.isEmpty else { return [] }
+        let dateById = Dictionary(uniqueKeysWithValues: sessions.map { ($0.id, parseDate($0.performed_at)) })
+
+        let rows: [HistorySetRow] = try await db
+            .from("session_sets")
+            .select("session_id,exercise_name,exercise_type,set_number,weight_kg,reps,duration_seconds")
+            .in("session_id", values: sessions.map { $0.id.uuidString })
+            .eq("exercise_name", value: exerciseName)
+            .execute()
+            .value
+
+        let bySession = Dictionary(grouping: rows, by: { $0.session_id })
+        var performances: [ExercisePerformance] = []
+        for (sessionId, setRows) in bySession {
+            guard let date = dateById[sessionId], let first = setRows.first else { continue }
+            let type = ExerciseType(rawValue: first.exercise_type) ?? .weightReps
+            let sets = setRows
+                .sorted { $0.set_number < $1.set_number }
+                .map { PriorSet(weightKg: $0.weight_kg, reps: $0.reps, durationSeconds: $0.duration_seconds) }
+            performances.append(ExercisePerformance(id: sessionId, date: date, type: type, sets: sets))
+        }
+        return performances.sorted { $0.date < $1.date }
+    }
+
+    /// Total workouts, workouts this calendar month, and current day streak.
+    static func profileStats(userId: UUID) async throws -> ProfileStats {
+        let sessions = try await userSessions(userId: userId)
+        guard !sessions.isEmpty else { return ProfileStats() }
+        let dates = sessions.map { parseDate($0.performed_at) }
+
+        let cal = Calendar.current
+        let now = Date()
+        let monthCount = dates.filter { cal.isDate($0, equalTo: now, toGranularity: .month) }.count
+
+        // Streak: consecutive days (local) with ≥1 session, ending today or yesterday.
+        let trainingDays = Set(dates.map { cal.startOfDay(for: $0) })
+        var streak = 0
+        var cursor = cal.startOfDay(for: now)
+        if !trainingDays.contains(cursor) {
+            // Allow the streak to still be "alive" if they trained yesterday.
+            cursor = cal.date(byAdding: .day, value: -1, to: cursor)!
+        }
+        while trainingDays.contains(cursor) {
+            streak += 1
+            cursor = cal.date(byAdding: .day, value: -1, to: cursor)!
+        }
+
+        return ProfileStats(totalWorkouts: sessions.count, workoutsThisMonth: monthCount, currentStreak: streak)
+    }
+
     // MARK: - Outbox
 
     /// Try to send any sessions queued while offline. Stops at the first failure
