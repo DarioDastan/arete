@@ -15,13 +15,15 @@ struct PostSessionSummaryView: View {
                     Text(summary.templateName)
                         .font(AppFont.display(34))
                         .foregroundStyle(AppColors.textHigh)
+                        .displayTracking(34)
                 }
+                .appear(0)
 
-                if summary.wasSavedOffline { offlineBanner }
+                if summary.wasSavedOffline { offlineBanner.appear(1) }
 
-                volumeBlock
+                volumeBlock.appear(1)
 
-                improvementsBlock
+                improvementsBlock.appear(2)
 
                 Spacer(minLength: 0)
             }

@@ -2,7 +2,6 @@ import SwiftUI
 
 /// Profile tab: username, training stats, unit preference, and account actions.
 struct ProfileTabView: View {
-    @Environment(AuthController.self) private var auth
     @State private var vm: ProfileViewModel
 
     init(userId: UUID) {
@@ -10,8 +9,6 @@ struct ProfileTabView: View {
     }
 
     var body: some View {
-        @Bindable var units = UnitStore.shared
-
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
                 VStack(alignment: .leading, spacing: 6) {
@@ -23,21 +20,9 @@ struct ProfileTabView: View {
                         .lineLimit(1)
                 }
                 .padding(.top, 8)
+                .appear(0)
 
-                statsRow
-
-                VStack(alignment: .leading, spacing: 12) {
-                    Kicker(text: "Units")
-                    Picker("Units", selection: $units.unit) {
-                        ForEach(WeightUnit.allCases, id: \.self) { unit in
-                            Text(unit.suffix.uppercased()).tag(unit)
-                        }
-                    }
-                    .pickerStyle(.segmented)
-                    Text("Weight is always stored in kg. Switching units never changes your data.")
-                        .font(AppFont.body(12))
-                        .foregroundStyle(AppColors.textLow)
-                }
+                statsRow.appear(1)
 
                 NavigationLink { SettingsView() } label: {
                     HStack {
@@ -53,14 +38,11 @@ struct ProfileTabView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(PressableButtonStyle())
-
-                Button("Sign out") { Task { await auth.signOut() } }
-                    .font(AppFont.heading(15))
-                    .foregroundStyle(AppColors.textMid)
+                .appear(2)
 
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 24)
+            .padding(.horizontal, 20)
             .padding(.bottom, 24)
         }
         .frame(maxWidth: .infinity, alignment: .topLeading)

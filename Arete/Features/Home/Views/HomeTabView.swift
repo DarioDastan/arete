@@ -24,12 +24,13 @@ struct HomeTabView: View {
             header
             ScrollView {
                 VStack(alignment: .leading, spacing: 32) {
-                    hero
-                    if pendingCount > 0 { pendingBanner }
-                    if let last = vm.lastSession { lastSessionSection(last) }
-                    if draft != nil { activeRoutineSection }
+                    hero.appear(0)
+                    if pendingCount > 0 { pendingBanner.appear(1) }
+                    if draft != nil { activeRoutineSection.appear(1) }
+                    if let last = vm.lastSession { lastSessionSection(last).appear(2) }
                     GhostButton(title: "Start New Session", icon: "plus") { selectedTab = 1 }
-                    weeklyConsistency
+                        .appear(3)
+                    weeklyConsistency.appear(4)
                     Spacer(minLength: 0)
                 }
                 .padding(.horizontal, 20)
@@ -217,6 +218,7 @@ struct HomeTabView: View {
         refresh()
         let synced = await SessionService.flushOutbox(userId: userId)
         if synced > 0 { refresh() }
+        await ReminderStore.shared.apply()   // keep local reminders in sync
         await vm.load()
     }
 

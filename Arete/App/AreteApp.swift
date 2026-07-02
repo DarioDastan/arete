@@ -61,6 +61,12 @@ private struct DebugStartScreen: View {
                     wasSavedOffline: name == "summaryOffline"
                 ), onDone: {})
             }.tint(AppColors.textHigh)
+        case "settings":
+            NavigationStack { SettingsView() }
+                .environment(AuthController())
+                .tint(AppColors.textHigh)
+        case "reminders":
+            NavigationStack { RemindersView() }.tint(AppColors.textHigh)
         default:
             Text("Unknown debug screen: \(name)")
         }
