@@ -232,7 +232,7 @@ private struct ExerciseCard: View {
             }
             Spacer().frame(width: 30)
         }
-        .font(AppFont.custom(10.5, .bold)).tracking(1)
+        .font(AppFont.sora(10.5, .bold)).tracking(1)
         .foregroundStyle(AppColors.textLow)
     }
 }

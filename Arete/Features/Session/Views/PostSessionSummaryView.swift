@@ -78,7 +78,7 @@ struct PostSessionSummaryView: View {
         VStack(alignment: .leading, spacing: 4) {
             Kicker(text: "Total volume")
             Text(WeightUnits.formatVolume(summary.totalVolumeKg, unit: unit))
-                .font(AppFont.display(48))
+                .font(AppFont.sora(46, .heavy))
                 .foregroundStyle(AppColors.textHigh)
                 .monospacedDigit()
             Text("\(summary.exerciseCount) exercises · \(summary.setCount) sets")
@@ -108,7 +108,7 @@ struct PostSessionSummaryView: View {
                                 .lineLimit(1)
                             Spacer(minLength: 12)
                             Text(item.detail)
-                                .font(AppFont.heading(15))
+                                .font(AppFont.stat(15))
                                 .foregroundStyle(AppColors.accentSoft)
                                 .monospacedDigit()
                         }

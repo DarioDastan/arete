@@ -10,8 +10,14 @@ enum AppFont {
     static func display(_ size: CGFloat) -> Font { custom(size, .heavy) }     // 800
     static func heading(_ size: CGFloat) -> Font { custom(size, .bold) }      // 700
     static func body(_ size: CGFloat)    -> Font { custom(size, .medium) }    // 500
-    /// Tabular-figure stat number (pair with `.monospacedDigit()`).
-    static func stat(_ size: CGFloat)    -> Font { custom(size, .semibold) }
+    /// Tabular-figure stat number (pair with `.monospacedDigit()`). Numbers
+    /// stay on Sora — Playfair's numerals are decorative, not data-grade.
+    static func stat(_ size: CGFloat)    -> Font { sora(size, .semibold) }
+
+    /// Sora — used for all numeric/data contexts.
+    static func sora(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
+        Font.custom("Sora", size: size).weight(weight)
+    }
     static func caption(_ size: CGFloat = 13) -> Font { custom(size, .regular) }
 
     /// Uppercase tracked "kicker" section label (11px/600, wide tracking).

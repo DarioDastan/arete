@@ -96,13 +96,13 @@ struct ExerciseProgressView: View {
             AxisMarks(preset: .aligned) { _ in
                 AxisGridLine().foregroundStyle(AppColors.hairline)
                 AxisValueLabel(format: .dateTime.month(.abbreviated).day())
-                    .foregroundStyle(AppColors.textLow).font(AppFont.caption(11))
+                    .foregroundStyle(AppColors.textLow).font(AppFont.sora(11))
             }
         }
         .chartYAxis {
             AxisMarks { _ in
                 AxisGridLine().foregroundStyle(AppColors.hairline)
-                AxisValueLabel().foregroundStyle(AppColors.textLow).font(AppFont.caption(11))
+                AxisValueLabel().foregroundStyle(AppColors.textLow).font(AppFont.sora(11))
             }
         }
         .frame(height: 190)

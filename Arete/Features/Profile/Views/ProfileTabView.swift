@@ -89,7 +89,7 @@ struct ProfileTabView: View {
     private func statBlock(_ value: String, _ label: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(value)
-                .font(AppFont.display(28))
+                .font(AppFont.sora(28, .heavy))
                 .foregroundStyle(AppColors.textHigh)
                 .monospacedDigit()
             Text(label)

@@ -19,7 +19,7 @@ struct StatBadge: View {
     var filled = false
     var body: some View {
         Text(text.uppercased())
-            .font(AppFont.custom(10.5, .semibold))
+            .font(AppFont.sora(10.5, .semibold))
             .tracking(1.2)
             .foregroundStyle(filled ? AppColors.onAccent : AppColors.textMid)
             .padding(.horizontal, 10)
