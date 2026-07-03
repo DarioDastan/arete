@@ -22,16 +22,16 @@ struct MainShell: View {
                 Tab("Home", systemImage: "bolt.fill", value: 0) {
                     NavigationStack { HomeTabView(userId: uid, selectedTab: $tab) }
                 }
-                Tab("Workouts", systemImage: "square.stack.3d.up.fill", value: 1) {
+                Tab("Workouts", systemImage: "square.grid.2x2.fill", value: 1) {
                     NavigationStack { WorkoutsView(userId: uid) }
                 }
-                Tab("Progress", systemImage: "chart.bar.fill", value: 2) {
+                Tab("Progress", systemImage: "arrow.up.right", value: 2) {
                     NavigationStack { ProgressTabView(userId: uid) }
                 }
-                Tab("Social", systemImage: "bubble.left.and.bubble.right.fill", value: 3) {
+                Tab("Social", systemImage: "paperplane.fill", value: 3) {
                     NavigationStack { FeedView() }
                 }
-                Tab("Profile", systemImage: "person.crop.circle.fill", value: 4) {
+                Tab("Profile", systemImage: "person.crop.square.fill", value: 4) {
                     NavigationStack { ProfileTabView(userId: uid) }
                 }
             }

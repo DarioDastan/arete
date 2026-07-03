@@ -31,6 +31,7 @@ struct HomeTabView: View {
                     GhostButton(title: "Start New Session", icon: "plus") { selectedTab = 1 }
                         .appear(3)
                     weeklyConsistency.appear(4)
+                    dailyStoic.appear(5)
                     Spacer(minLength: 0)
                 }
                 .padding(.horizontal, 20)
@@ -48,6 +49,26 @@ struct HomeTabView: View {
         }
         .task {
             await load()
+        }
+    }
+
+    // MARK: - Daily stoic
+
+    private var dailyStoic: some View {
+        let quote = StoicQuotes.ofTheDay
+        return VStack(alignment: .leading, spacing: 14) {
+            HairlineRule()
+            Kicker(text: "Daily Stoic", color: AppColors.accentSoft)
+                .padding(.top, 8)
+            Text("\u{201C}\(quote.text)\u{201D}")
+                .font(AppFont.editorial(20, .bold))
+                .foregroundStyle(AppColors.textHigh)
+                .lineSpacing(5)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(quote.author.uppercased())
+                .font(AppFont.sora(11, .semibold))
+                .tracking(1.6)
+                .foregroundStyle(AppColors.textLow)
         }
     }
 
