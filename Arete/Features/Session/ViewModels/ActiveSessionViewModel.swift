@@ -43,15 +43,6 @@ final class ActiveSessionViewModel {
         }
     }
 
-    /// A progressive-overload target badge for the exercise header (weight only):
-    /// one plate-increment above last time's top set.
-    func prTargetBadge(for exercise: Exercise) -> String? {
-        guard exercise.type == .weightReps,
-              previous[exercise.name]?.compactMap(\.weightKg).max() != nil else { return nil }
-        // increment() already returns a display-unit value (1.25 kg / 2.5 lb).
-        return "+\(WeightUnits.clean(WeightUnits.increment(unit))) \(unit.suffix) PR target"
-    }
-
     /// Add exercises mid-session; loads their previous sets for the table.
     func addExercises(_ toAdd: [Exercise]) async {
         let existing = Set(exercises.map(\.exercise.name))

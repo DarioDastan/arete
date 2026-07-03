@@ -19,19 +19,19 @@ struct MainShell: View {
     var body: some View {
         if let uid = auth.currentUserId {
             TabView(selection: $tab) {
-                Tab("Home", systemImage: "bolt.fill", value: 0) {
+                Tab("Home", systemImage: "house.fill", value: 0) {
                     NavigationStack { HomeTabView(userId: uid, selectedTab: $tab) }
                 }
-                Tab("Workouts", systemImage: "square.grid.2x2.fill", value: 1) {
+                Tab("Workouts", systemImage: "dumbbell.fill", value: 1) {
                     NavigationStack { WorkoutsView(userId: uid) }
                 }
-                Tab("Progress", systemImage: "arrow.up.right", value: 2) {
+                Tab("Progress", systemImage: "chart.bar.fill", value: 2) {
                     NavigationStack { ProgressTabView(userId: uid) }
                 }
-                Tab("Social", systemImage: "paperplane.fill", value: 3) {
+                Tab("Social", systemImage: "person.2.fill", value: 3) {
                     NavigationStack { FeedView() }
                 }
-                Tab("Profile", systemImage: "person.crop.square.fill", value: 4) {
+                Tab("Profile", systemImage: "person.fill", value: 4) {
                     NavigationStack { ProfileTabView(userId: uid) }
                 }
             }

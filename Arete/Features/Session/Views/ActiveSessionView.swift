@@ -179,9 +179,6 @@ private struct ExerciseCard: View {
                         .lineLimit(1)
                 }
                 Spacer(minLength: 8)
-                if let pr = vm.prTargetBadge(for: exercise.exercise) {
-                    StatBadge(text: pr)
-                }
                 Menu {
                     Button(role: .destructive, action: onRemoveExercise) {
                         Label("Remove exercise", systemImage: "trash")

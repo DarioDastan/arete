@@ -54,12 +54,6 @@ struct WorkoutDetailView: View {
         }
         .background(AppColors.bgBase.ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button("Edit") { showingEdit = true }
-                    .foregroundStyle(AppColors.textHigh)
-            }
-        }
         .safeAreaInset(edge: .bottom) {
             PrimaryButton(title: "Start workout", enabled: !template.exercises.isEmpty) {
                 showingSession = true
