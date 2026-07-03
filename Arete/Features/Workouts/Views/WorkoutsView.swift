@@ -5,7 +5,6 @@ struct WorkoutsView: View {
     @State private var vm: WorkoutsViewModel
     @State private var showingCreate = false
     @State private var isEditing = false
-    @State private var editingTemplate: WorkoutTemplate?
 
     init(userId: UUID) {
         _vm = State(initialValue: WorkoutsViewModel(userId: userId))
@@ -64,22 +63,12 @@ struct WorkoutsView: View {
     private var list: some View {
         List {
             ForEach(vm.templates) { template in
-                Group {
-                    if isEditing {
-                        // Edit mode: tapping a workout opens the editor directly.
-                        Button { editingTemplate = template } label: {
-                            WorkoutRow(template: template, showsPencil: true)
-                        }
-                        .buttonStyle(.plain)
-                    } else {
-                        NavigationLink {
-                            WorkoutDetailView(userId: vm.userId, template: template) {
-                                Task { await vm.load() }
-                            }
-                        } label: {
-                            WorkoutRow(template: template)
-                        }
+                NavigationLink {
+                    WorkoutDetailView(userId: vm.userId, template: template) {
+                        Task { await vm.load() }
                     }
+                } label: {
+                    WorkoutRow(template: template)
                 }
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
@@ -91,11 +80,6 @@ struct WorkoutsView: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .environment(\.editMode, .constant(isEditing ? .active : .inactive))
-        .sheet(item: $editingTemplate) { template in
-            CreateWorkoutView(userId: vm.userId, existing: template, nextPosition: template.position) {
-                Task { await vm.load() }
-            }
-        }
     }
 
     private var emptyState: some View {
@@ -121,7 +105,6 @@ struct WorkoutsView: View {
 
 private struct WorkoutRow: View {
     let template: WorkoutTemplate
-    var showsPencil = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -131,11 +114,6 @@ private struct WorkoutRow: View {
                     .foregroundStyle(AppColors.textHigh)
                     .lineLimit(1)
                 Spacer(minLength: 8)
-                if showsPencil {
-                    Image(systemName: "pencil")
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(AppColors.accentSoft)
-                }
                 Text(template.exerciseCountLabel.uppercased())
                     .font(AppFont.custom(10.5, .semibold)).tracking(1)
                     .foregroundStyle(AppColors.textLow)
