@@ -1,8 +1,7 @@
 import SwiftUI
 
-/// A workout template as a LIVE editor — no edit mode. The name is an inline
-/// text field, exercises drag to reorder and delete with the minus control,
-/// "+" adds exercises. Every change saves immediately.
+/// Workout detail starts as a clean launch surface. Edit mode is explicit:
+/// rename, add, remove, and drag to reorder exercises.
 struct WorkoutDetailView: View {
     let userId: UUID
     let template: WorkoutTemplate
@@ -10,8 +9,10 @@ struct WorkoutDetailView: View {
 
     @State private var name: String
     @State private var exercises: [Exercise]
+    @State private var isEditing = false
     @State private var showingSession = false
     @State private var showingPicker = false
+    @State private var priorityLiftNames: Set<String> = []
     @FocusState private var nameFocused: Bool
 
     init(userId: UUID, template: WorkoutTemplate, onChanged: @escaping () -> Void) {
@@ -41,33 +42,43 @@ struct WorkoutDetailView: View {
                     .listRowBackground(Color.clear)
                     .listRowSeparatorTint(AppColors.hairline)
                     .listRowInsets(EdgeInsets(top: 0, leading: 24, bottom: 0, trailing: 20))
+                    .moveDisabled(!isEditing)
             }
             .onMove { from, to in
                 exercises.move(fromOffsets: from, toOffset: to)
                 persist()
             }
-            .onDelete { offsets in
-                exercises.remove(atOffsets: offsets)
-                persist()
-            }
 
-            hint
-                .listRowBackground(Color.clear)
-                .listRowSeparator(.hidden)
-                .listRowInsets(EdgeInsets(top: 14, leading: 24, bottom: 14, trailing: 24))
-                .moveDisabled(true)
-                .deleteDisabled(true)
+            if isEditing {
+                hint
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+                    .listRowInsets(EdgeInsets(top: 14, leading: 24, bottom: 14, trailing: 24))
+                    .moveDisabled(true)
+                    .deleteDisabled(true)
+            }
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
-        .environment(\.editMode, .constant(.active))
+        .environment(\.editMode, .constant(isEditing ? .active : .inactive))
         .background(AppColors.bgBase.ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button { showingPicker = true } label: {
-                    Image(systemName: "plus").font(.system(size: 17, weight: .semibold))
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                if isEditing {
+                    Button { showingPicker = true } label: {
+                        Image(systemName: "plus").font(.system(size: 17, weight: .semibold))
+                    }
+                    .foregroundStyle(AppColors.textHigh)
                 }
+                Button(isEditing ? "Done" : "Edit") {
+                    if isEditing {
+                        nameFocused = false
+                        persist()
+                    }
+                    withAnimation(AppMotion.standard) { isEditing.toggle() }
+                }
+                .font(AppFont.body(15))
                 .foregroundStyle(AppColors.textHigh)
             }
         }
@@ -94,6 +105,7 @@ struct WorkoutDetailView: View {
             }
             .tint(AppColors.textHigh)
         }
+        .onAppear { loadPriorityLifts() }
         .onDisappear {
             onChanged()
         }
@@ -103,16 +115,25 @@ struct WorkoutDetailView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
-            TextField("Workout name", text: $name)
-                .font(AppFont.editorial(34))
-                .foregroundStyle(AppColors.textHigh)
-                .focused($nameFocused)
-                .submitLabel(.done)
-                .onSubmit { persist() }
-                .onChange(of: nameFocused) {
-                    if !nameFocused { persist() }
+            if isEditing {
+                TextField("Workout name", text: $name)
+                    .font(AppFont.editorial(34))
+                    .foregroundStyle(AppColors.textHigh)
+                    .focused($nameFocused)
+                    .submitLabel(.done)
+                    .onSubmit { persist() }
+                    .onChange(of: nameFocused) {
+                        if !nameFocused { persist() }
+                    }
+            } else {
+                Text(name)
+                    .font(AppFont.editorial(34))
+                    .foregroundStyle(AppColors.textHigh)
+                    .displayTracking(34)
                 }
-            Text("\(exercises.count) exercise\(exercises.count == 1 ? "" : "s")")
+            Text(isEditing
+                 ? "\(exercises.count) exercise\(exercises.count == 1 ? "" : "s") · editing structure"
+                 : "\(exercises.count) exercise\(exercises.count == 1 ? "" : "s")")
                 .font(AppFont.body(14))
                 .foregroundStyle(AppColors.textLow)
         }
@@ -136,12 +157,39 @@ struct WorkoutDetailView: View {
                     .lineLimit(1)
             }
             Spacer(minLength: 0)
+            Button {
+                togglePriority(exercise)
+            } label: {
+                let isPriority = priorityLiftNames.contains(exercise.name)
+                Image(systemName: isPriority ? "star.fill" : "star")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(isPriority ? AppColors.accentSoft : AppColors.textLow)
+                    .frame(width: 40, height: 40)
+                    .background(
+                        isPriority ? AppColors.accentSoft.opacity(0.13) : AppColors.surfaceHigh,
+                        in: RoundedRectangle(cornerRadius: 10)
+                    )
+            }
+            .buttonStyle(PressableButtonStyle())
+            if isEditing {
+                Button {
+                    exercises.remove(at: index)
+                    persist()
+                } label: {
+                    Image(systemName: "trash")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(Color.red)
+                        .frame(width: 32, height: 32)
+                        .background(Color.red.opacity(0.14), in: RoundedRectangle(cornerRadius: 8))
+                }
+                .buttonStyle(PressableButtonStyle())
+            }
         }
         .padding(.vertical, 13)
     }
 
     private var hint: some View {
-        Text("Drag to reorder · tap − to remove · + adds exercises")
+        Text("Tap stars to prioritize · drag to reorder · trash removes")
             .font(AppFont.caption(12))
             .foregroundStyle(AppColors.textLow)
             .frame(maxWidth: .infinity)
@@ -158,6 +206,17 @@ struct WorkoutDetailView: View {
         let snapshot = exercises
         Task {
             try? await WorkoutService.updateTemplate(id: template.id, name: safeName, exercises: snapshot)
+        }
+    }
+
+    private func loadPriorityLifts() {
+        priorityLiftNames = Set(PriorityLiftStore.load(for: userId).map(\.name))
+    }
+
+    private func togglePriority(_ exercise: Exercise) {
+        let updated = PriorityLiftStore.toggle(exercise, for: userId)
+        withAnimation(AppMotion.standard) {
+            priorityLiftNames = Set(updated.map(\.name))
         }
     }
 }
