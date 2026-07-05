@@ -11,6 +11,8 @@ struct FriendProfileView: View {
 
     @Namespace private var zoomNS
     @State private var posts: [FeedItem] = []
+    @State private var templates: [WorkoutTemplate] = []
+    @State private var friendCount: Int?
     @State private var isLoading = true
     @State private var showBlockConfirm = false
     @State private var showReportConfirm = false
@@ -19,7 +21,8 @@ struct FriendProfileView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
                 identity.appear(0)
-                sessions.appear(1)
+                workouts.appear(1)
+                sessions.appear(2)
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
@@ -50,9 +53,10 @@ struct FriendProfileView: View {
                         .foregroundStyle(AppColors.textHigh)
                         .displayTracking(26)
                         .lineLimit(1)
-                    Text("Friend")
+                    Text(friendCount.map { "Friend · \($0) friend\($0 == 1 ? "" : "s")" } ?? "Friend")
                         .font(AppFont.caption(12))
                         .foregroundStyle(AppColors.textLow)
+                        .monospacedDigit()
                 }
             }
             if let bio = user.bio, !bio.isEmpty {
@@ -63,6 +67,20 @@ struct FriendProfileView: View {
             }
         }
         .padding(.top, 8)
+    }
+
+    @ViewBuilder
+    private var workouts: some View {
+        if !templates.isEmpty {
+            VStack(alignment: .leading, spacing: 12) {
+                Kicker(text: "Workouts")
+                VStack(spacing: 12) {
+                    ForEach(templates) { template in
+                        FriendWorkoutCard(template: template)
+                    }
+                }
+            }
+        }
     }
 
     @ViewBuilder
@@ -128,7 +146,12 @@ struct FriendProfileView: View {
 
     private func load() async {
         guard let viewer = auth.currentUserId else { return }
-        posts = (try? await SocialService.sharedSessions(of: user.id, viewer: viewer)) ?? []
+        async let postsTask = SocialService.sharedSessions(of: user.id, viewer: viewer)
+        async let templatesTask = WorkoutService.fetchTemplates(userId: user.id)
+        async let countTask = SocialService.friendCount(of: user.id)
+        posts = (try? await postsTask) ?? []
+        templates = (try? await templatesTask) ?? []
+        friendCount = try? await countTask
         isLoading = false
     }
 
@@ -151,5 +174,65 @@ struct FriendProfileView: View {
         guard let viewer = auth.currentUserId else { return }
         try? await SocialService.report(reporterId: viewer, sessionId: nil,
                                         reportedUser: user.id, reason: "Profile reported")
+    }
+}
+
+/// Read-only workout template card on a friend's profile. Collapsed shows the
+/// name + count; tapping expands the full exercise list.
+private struct FriendWorkoutCard: View {
+    let template: WorkoutTemplate
+    @State private var expanded = false
+
+    var body: some View {
+        Button {
+            withAnimation(.easeOut(duration: 0.2)) { expanded.toggle() }
+        } label: {
+            AreteCard {
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack(alignment: .firstTextBaseline) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(template.name)
+                                .font(AppFont.heading(17))
+                                .foregroundStyle(AppColors.textHigh)
+                                .lineLimit(1)
+                            Text(template.exerciseCountLabel.uppercased())
+                                .font(AppFont.sora(10.5, .semibold))
+                                .tracking(1)
+                                .foregroundStyle(AppColors.textLow)
+                        }
+                        Spacer(minLength: 8)
+                        Image(systemName: "chevron.down")
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(AppColors.textLow)
+                            .rotationEffect(.degrees(expanded ? 180 : 0))
+                    }
+                    if expanded {
+                        VStack(spacing: 0) {
+                            ForEach(Array(template.exercises.enumerated()), id: \.element.name) { i, ex in
+                                if i > 0 { HairlineRule() }
+                                HStack {
+                                    Text(ex.name)
+                                        .font(AppFont.body(14))
+                                        .foregroundStyle(AppColors.textHigh)
+                                        .lineLimit(1)
+                                    Spacer(minLength: 8)
+                                    Text(ex.primaryMuscle.uppercased())
+                                        .font(AppFont.sora(10, .semibold))
+                                        .tracking(0.8)
+                                        .foregroundStyle(AppColors.textLow)
+                                }
+                                .padding(.vertical, 10)
+                            }
+                        }
+                    } else if !template.preview.isEmpty {
+                        Text(template.preview)
+                            .font(AppFont.body(13))
+                            .foregroundStyle(AppColors.textLow)
+                            .lineLimit(1)
+                    }
+                }
+            }
+        }
+        .buttonStyle(PressableButtonStyle())
     }
 }

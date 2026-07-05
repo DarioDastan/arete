@@ -8,6 +8,7 @@ final class ProfileViewModel {
     let userId: UUID
     var profile: Profile?
     var stats = ProfileStats()
+    var friendCount = 0
     var hasLoaded = false
 
     var username: String? { profile?.username }
@@ -20,6 +21,9 @@ final class ProfileViewModel {
         }
         if let s = try? await SessionService.profileStats(userId: userId) {
             stats = s
+        }
+        if let n = try? await SocialService.friendCount(of: userId) {
+            friendCount = n
         }
         hasLoaded = true
     }

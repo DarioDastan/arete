@@ -11,25 +11,36 @@ struct ProfileTabView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
-                HStack(alignment: .center, spacing: 16) {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Kicker(text: "Profile")
-                        Text(vm.username.map { "@\($0)" } ?? "Athlete")
-                            .font(AppFont.editorial(32))
-                            .foregroundStyle(AppColors.textHigh)
-                            .displayTracking(32)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.6)
-                        if let bio = vm.profile?.bio, !bio.isEmpty {
-                            Text(bio)
-                                .font(AppFont.body(13))
-                                .foregroundStyle(AppColors.textMid)
-                                .lineLimit(2)
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack(alignment: .center, spacing: 16) {
+                        AvatarView(username: vm.username ?? "A",
+                                   urlString: vm.profile?.avatarURL, size: 72)
+                        VStack(alignment: .leading, spacing: 5) {
+                            Text(vm.username ?? "Athlete")
+                                .font(AppFont.editorial(30))
+                                .foregroundStyle(AppColors.textHigh)
+                                .displayTracking(30)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.6)
+                            NavigationLink { FriendsView() } label: {
+                                (Text("\(vm.friendCount) ")
+                                    .font(AppFont.sora(14, .bold))
+                                    .foregroundStyle(AppColors.textHigh)
+                                    + Text(vm.friendCount == 1 ? "friend" : "friends")
+                                    .font(AppFont.body(14))
+                                    .foregroundStyle(AppColors.textMid))
+                                    .monospacedDigit()
+                            }
+                            .buttonStyle(PressableButtonStyle())
                         }
+                        Spacer(minLength: 0)
                     }
-                    Spacer(minLength: 12)
-                    AvatarView(username: vm.username ?? "A",
-                               urlString: vm.profile?.avatarURL, size: 64)
+                    if let bio = vm.profile?.bio, !bio.isEmpty {
+                        Text(bio)
+                            .font(AppFont.body(13))
+                            .foregroundStyle(AppColors.textMid)
+                            .lineLimit(3)
+                    }
                 }
                 .padding(.top, 8)
                 .appear(0)

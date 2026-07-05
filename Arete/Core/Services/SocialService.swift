@@ -70,6 +70,14 @@ enum SocialService {
         return graph
     }
 
+    /// Number of accepted friendships for any profile (RPC, works for friends too).
+    static func friendCount(of userId: UUID) async throws -> Int {
+        try await db
+            .rpc("friend_count", params: ["u": userId.uuidString])
+            .execute()
+            .value
+    }
+
     static func sendRequest(from userId: UUID, to other: UUID) async throws {
         struct New: Encodable { let requester_id: String; let addressee_id: String }
         try await db.from("friendships")
