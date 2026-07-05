@@ -342,7 +342,8 @@ enum SocialService {
 
     /// Upload a session photo ($uid/$sessionId.jpg) and stamp it on the session.
     static func uploadSessionPhoto(_ data: Data, sessionId: UUID, userId: UUID) async throws {
-        let path = "\(userId.uuidString)/\(sessionId.uuidString).jpg"
+        // Storage RLS compares the folder to auth.uid()::text, which is lowercase.
+        let path = "\(userId.uuidString.lowercased())/\(sessionId.uuidString.lowercased()).jpg"
         try await db.storage.from("session-photos")
             .upload(path, data: data, options: FileOptions(contentType: "image/jpeg", upsert: true))
         let url = publicURL(bucket: "session-photos", path: path)
@@ -354,7 +355,8 @@ enum SocialService {
 
     /// Upload a profile avatar ($uid/avatar.jpg) and stamp it on the profile.
     static func uploadAvatar(_ data: Data, userId: UUID) async throws -> String {
-        let path = "\(userId.uuidString)/avatar.jpg"
+        // Storage RLS compares the folder to auth.uid()::text, which is lowercase.
+        let path = "\(userId.uuidString.lowercased())/avatar.jpg"
         try await db.storage.from("avatars")
             .upload(path, data: data, options: FileOptions(contentType: "image/jpeg", upsert: true))
         // Cache-bust: the path is stable, so consumers need a fresh query param.

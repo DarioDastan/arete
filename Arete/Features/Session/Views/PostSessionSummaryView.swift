@@ -138,11 +138,11 @@ struct PostSessionSummaryView: View {
             } else {
                 photoRow
 
-                GhostButton(title: isPosting ? "Posting…" : "Post to feed",
-                            icon: isPosting ? nil : "arrow.up.circle") {
+                PrimaryButton(title: "Post to feed",
+                              icon: "arrow.up.circle",
+                              isLoading: isPosting) {
                     Task { await post() }
                 }
-                .disabled(isPosting)
 
                 if let postError {
                     Text(postError)
@@ -217,6 +217,9 @@ struct PostSessionSummaryView: View {
             postError = nil
             posted = true
         } catch {
+            #if DEBUG
+            print("Post to feed failed:", error)
+            #endif
             postError = "Couldn't post right now. Check your connection and try again."
         }
     }

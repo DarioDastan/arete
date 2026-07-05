@@ -130,6 +130,7 @@ struct AreteField: View {
 /// Solid platinum primary button with iOS-like press feedback.
 struct PrimaryButton: View {
     let title: String
+    var icon: String?
     var isLoading = false
     var enabled = true
     let action: () -> Void
@@ -140,7 +141,10 @@ struct PrimaryButton: View {
                 if isLoading {
                     ProgressView().tint(AppColors.onAccent)
                 } else {
-                    Text(title).font(AppFont.heading(16))
+                    HStack(spacing: 8) {
+                        if let icon { Image(systemName: icon).font(.system(size: 15, weight: .semibold)) }
+                        Text(title).font(AppFont.heading(16))
+                    }
                 }
             }
             .frame(maxWidth: .infinity)
