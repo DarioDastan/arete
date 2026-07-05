@@ -258,13 +258,20 @@ struct HomeTabView: View {
                                 label: "Volume"
                             )
                             LastWorkoutMetric(value: "\(last.exerciseCount)", label: "Exercises")
-                            LastWorkoutMetric(value: "\(last.setCount)", label: "Sets")
                         }
 
-                        if last.progressedCount > 0 || last.newPRExercise != nil {
-                            HStack(spacing: 8) {
-                                if last.progressedCount > 0 {
-                                    StatBadge(text: "\(last.progressedCount) progressed", filled: true)
+                        if !last.progressedExercises.isEmpty || last.newPRExercise != nil {
+                            VStack(alignment: .leading, spacing: 8) {
+                                if !last.progressedExercises.isEmpty {
+                                    Text("PROGRESSED")
+                                        .font(AppFont.sora(9.5, .semibold))
+                                        .tracking(0.8)
+                                        .foregroundStyle(AppColors.textLow)
+                                    FlowLayout(spacing: 8) {
+                                        ForEach(last.progressedExercises, id: \.self) { name in
+                                            StatBadge(text: "↑ \(name)", filled: true)
+                                        }
+                                    }
                                 }
                                 if let pr = last.newPRExercise {
                                     StatBadge(text: "New PB: \(pr)")

@@ -178,6 +178,7 @@ enum SessionService {
             .from("session_sets")
             .select("session_id,exercise_name,exercise_type,set_number,weight_kg,reps,duration_seconds")
             .in("session_id", values: sessions.map { $0.id.uuidString })
+            .order("order_index", ascending: true)
             .execute()
             .value
         let bySession = Dictionary(grouping: rows, by: { $0.session_id })
@@ -191,9 +192,17 @@ enum SessionService {
         let lastByExercise = Dictionary(grouping: lastSets, by: { $0.exercise_name })
         let olderSessions = sessions.dropFirst()   // newest-first, excluding the last
 
-        var progressed = 0
+        // Session order: rows come back ordered by order_index, so first
+        // appearance in lastSets is the order the lifts were performed.
+        var orderedNames: [String] = []
+        for row in lastSets where !orderedNames.contains(row.exercise_name) {
+            orderedNames.append(row.exercise_name)
+        }
+
+        var progressed: [String] = []
         var pr: String?
-        for (name, setRows) in lastByExercise {
+        for name in orderedNames {
+            guard let setRows = lastByExercise[name] else { continue }
             let type = ExerciseType(rawValue: setRows.first?.exercise_type ?? "") ?? .weightReps
             let current = priorSets(setRows)
             var previous: [PriorSet]?
@@ -203,7 +212,7 @@ enum SessionService {
             }
             guard let previous else { continue }
             if ProgressCascade.improvement(type: type, current: current, previous: previous, unit: .kg) != nil {
-                progressed += 1
+                progressed.append(name)
             }
             if type == .weightReps, pr == nil {
                 let curTop = current.compactMap(\.weightKg).max() ?? 0
@@ -218,7 +227,7 @@ enum SessionService {
             totalVolumeKg: last.total_volume ?? 0,
             exerciseCount: lastByExercise.count,
             setCount: lastSets.count,
-            progressedCount: progressed,
+            progressedExercises: progressed,
             newPRExercise: pr
         )
     }

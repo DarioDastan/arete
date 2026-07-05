@@ -47,8 +47,9 @@ struct LastSessionSummary {
     let totalVolumeKg: Double
     let exerciseCount: Int
     let setCount: Int
-    /// Exercises that beat their prior occurrence (progressive-overload cascade).
-    let progressedCount: Int
+    /// Exercises that beat their prior occurrence (progressive-overload cascade),
+    /// in session order.
+    let progressedExercises: [String]
     /// An exercise that hit a new top-set weight PR, if any.
     let newPRExercise: String?
 }
