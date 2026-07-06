@@ -47,6 +47,10 @@ struct ProfileTabView: View {
 
                 statsRow.appear(1)
 
+                if !vm.templates.isEmpty {
+                    myWorkouts.appear(2)
+                }
+
                 VStack(spacing: 0) {
                     NavigationLink {
                         EditProfileView(userId: vm.userId, initial: vm.profile) {
@@ -62,7 +66,7 @@ struct ProfileTabView: View {
                     }
                     .buttonStyle(PressableButtonStyle())
                 }
-                .appear(2)
+                .appear(3)
 
                 Spacer(minLength: 0)
             }
@@ -86,6 +90,50 @@ struct ProfileTabView: View {
                 .foregroundStyle(AppColors.textLow)
         }
         .padding(.vertical, 14)
+        .contentShape(Rectangle())
+    }
+
+    private var myWorkouts: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Kicker(text: "My Workouts")
+            VStack(spacing: 0) {
+                ForEach(Array(vm.templates.enumerated()), id: \.element.id) { index, template in
+                    if index > 0 { HairlineRule() }
+                    NavigationLink {
+                        WorkoutDetailView(userId: vm.userId, template: template) {
+                            Task { await vm.load() }
+                        }
+                    } label: {
+                        templateRow(template)
+                    }
+                    .buttonStyle(PressableButtonStyle())
+                }
+            }
+        }
+    }
+
+    private func templateRow(_ template: WorkoutTemplate) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(template.name)
+                    .font(AppFont.heading(15))
+                    .foregroundStyle(AppColors.textHigh)
+                    .lineLimit(1)
+                if !template.exercises.isEmpty {
+                    Text(template.preview)
+                        .font(AppFont.body(12))
+                        .foregroundStyle(AppColors.textLow)
+                        .lineLimit(1)
+                }
+            }
+            Spacer(minLength: 8)
+            Text(template.exerciseCountLabel.uppercased())
+                .font(AppFont.sora(11, .semibold))
+                .tracking(0.8)
+                .foregroundStyle(AppColors.textLow)
+                .monospacedDigit()
+        }
+        .padding(.vertical, 12)
         .contentShape(Rectangle())
     }
 

@@ -9,6 +9,7 @@ final class ProfileViewModel {
     var profile: Profile?
     var stats = ProfileStats()
     var friendCount = 0
+    var templates: [WorkoutTemplate] = []
     var hasLoaded = false
 
     var username: String? { profile?.username }
@@ -24,6 +25,9 @@ final class ProfileViewModel {
         }
         if let n = try? await SocialService.friendCount(of: userId) {
             friendCount = n
+        }
+        if let t = try? await WorkoutService.fetchTemplates(userId: userId) {
+            templates = t
         }
         hasLoaded = true
     }
