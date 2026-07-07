@@ -174,7 +174,6 @@ struct HomeTabView: View {
 
     private var hero: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Kicker(text: "Arete", color: AppColors.accentSoft)
             Text("Train\nwith intent.")
                 .font(AppFont.editorial(42))
                 .foregroundStyle(AppColors.textHigh)

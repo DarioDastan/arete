@@ -12,7 +12,11 @@ final class ProgressViewModel {
     init(userId: UUID) { self.userId = userId }
 
     func load() async {
-        exercises = (try? await SessionService.loggedExercises(userId: userId)) ?? []
-        hasLoaded = true
+        // Keep the current list if the fetch fails or the task is cancelled
+        // by a tab switch — clobbering to [] blanked the tab.
+        if let fetched = try? await SessionService.loggedExercises(userId: userId) {
+            exercises = fetched
+        }
+        if !Task.isCancelled { hasLoaded = true }
     }
 }

@@ -21,7 +21,10 @@ final class FeedViewModel {
             items = try await SocialService.feed(userId: userId, friendIds: graph.friends.map(\.id))
             errorMessage = nil
         } catch {
-            errorMessage = "Couldn't load the feed. Pull to retry."
+            // A tab switch cancels this task — that's not a load failure.
+            if !Task.isCancelled {
+                errorMessage = "Couldn't load the feed. Pull to retry."
+            }
         }
         isLoading = false
     }

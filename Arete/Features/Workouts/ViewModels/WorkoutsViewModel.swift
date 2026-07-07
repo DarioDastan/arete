@@ -20,8 +20,14 @@ final class WorkoutsViewModel {
 
     func load() async {
         isLoading = true
-        defer { isLoading = false; hasLoaded = true }
-        templates = (try? await WorkoutService.fetchTemplates(userId: userId)) ?? []
+        defer { isLoading = false }
+        // Keep the current list if the fetch fails — a tab switch cancels the
+        // .task mid-flight, and clobbering to [] made workouts "disappear".
+        if let fetched = try? await WorkoutService.fetchTemplates(userId: userId) {
+            templates = fetched
+        }
+        // A cancelled load doesn't count as loaded, so .task retries on return.
+        if !Task.isCancelled { hasLoaded = true }
     }
 
     func delete(at offsets: IndexSet) {

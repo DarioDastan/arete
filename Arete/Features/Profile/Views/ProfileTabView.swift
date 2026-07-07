@@ -33,7 +33,21 @@ struct ProfileTabView: View {
                             }
                             .buttonStyle(PressableButtonStyle())
                         }
-                        Spacer(minLength: 0)
+                        Spacer(minLength: 8)
+                        NavigationLink {
+                            EditProfileView(userId: vm.userId, initial: vm.profile) {
+                                Task { await vm.load() }
+                            }
+                        } label: {
+                            Text("Edit")
+                                .font(AppFont.heading(13))
+                                .foregroundStyle(AppColors.textHigh)
+                                .padding(.horizontal, 16)
+                                .padding(.vertical, 8)
+                                .background(AppColors.surface, in: Capsule())
+                                .overlay(Capsule().stroke(AppColors.border, lineWidth: 1))
+                        }
+                        .buttonStyle(PressableButtonStyle())
                     }
                     if let bio = vm.profile?.bio, !bio.isEmpty {
                         Text(bio)
@@ -50,18 +64,6 @@ struct ProfileTabView: View {
                 if !vm.templates.isEmpty {
                     myWorkouts.appear(2)
                 }
-
-                VStack(spacing: 0) {
-                    NavigationLink {
-                        EditProfileView(userId: vm.userId, initial: vm.profile) {
-                            Task { await vm.load() }
-                        }
-                    } label: {
-                        navRow("Edit profile")
-                    }
-                    .buttonStyle(PressableButtonStyle())
-                }
-                .appear(3)
 
                 Spacer(minLength: 0)
             }
@@ -82,20 +84,6 @@ struct ProfileTabView: View {
             }
         }
         .task { await vm.load() }
-    }
-
-    private func navRow(_ title: String) -> some View {
-        HStack {
-            Text(title)
-                .font(AppFont.heading(15))
-                .foregroundStyle(AppColors.textHigh)
-            Spacer()
-            Image(systemName: "chevron.right")
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(AppColors.textLow)
-        }
-        .padding(.vertical, 14)
-        .contentShape(Rectangle())
     }
 
     private var myWorkouts: some View {

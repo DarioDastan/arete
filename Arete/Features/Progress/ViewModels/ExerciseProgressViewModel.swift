@@ -30,8 +30,11 @@ final class ExerciseProgressViewModel {
     }
 
     func load() async {
-        all = (try? await SessionService.exerciseHistory(userId: userId, exerciseName: exercise.name)) ?? []
-        hasLoaded = true
+        // Keep current data if the fetch fails or is cancelled by navigation.
+        if let fetched = try? await SessionService.exerciseHistory(userId: userId, exerciseName: exercise.name) {
+            all = fetched
+        }
+        if !Task.isCancelled { hasLoaded = true }
     }
 
     /// Performances within the selected range, oldest→newest (for the chart).
