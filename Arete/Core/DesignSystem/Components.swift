@@ -180,14 +180,17 @@ struct FlowLayout: Layout {
         }
         totalHeight += rowHeight
         totalWidth = max(totalWidth, rowWidth - spacing)
-        return CGSize(width: min(totalWidth, maxWidth), height: totalHeight)
+        // Claim the full proposed width: the frame we're placed in must match the
+        // width the wrap points were computed against, or pixel rounding makes
+        // placeSubviews wrap a chip that sizeThatFits didn't account for.
+        return CGSize(width: proposal.width ?? totalWidth, height: totalHeight)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) {
         var x = bounds.minX, y = bounds.minY, rowHeight: CGFloat = 0
         for subview in subviews {
             let size = subview.sizeThatFits(.unspecified)
-            if x + size.width > bounds.maxX, x > bounds.minX {
+            if x + size.width > bounds.maxX + 0.5, x > bounds.minX {
                 x = bounds.minX
                 y += rowHeight + spacing
                 rowHeight = 0

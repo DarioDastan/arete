@@ -26,6 +26,9 @@ enum AppColors {
     static let accent      = accentVivid
     /// Text/icon color placed ON the accent fill.
     static let onAccent    = Color(hex: 0xE5E2E3)
+
+    /// Destructive actions (delete account, remove data) — reads on OLED black.
+    static let danger      = Color(hex: 0xFF453A)
 }
 
 extension Color {

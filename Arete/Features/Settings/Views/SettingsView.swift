@@ -44,10 +44,10 @@ struct SettingsView: View {
                 Button { Task { await auth.signOut() } } label: {
                     Text("Sign out")
                         .font(AppFont.heading(15))
-                        .foregroundStyle(AppColors.textMid)
+                        .foregroundStyle(AppColors.accentSoft)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 15)
-                        .overlay(RoundedRectangle(cornerRadius: 10).stroke(AppColors.border, lineWidth: 1))
+                        .overlay(RoundedRectangle(cornerRadius: 10).stroke(AppColors.accentVivid.opacity(0.6), lineWidth: 1))
                 }
                 .buttonStyle(PressableButtonStyle())
                 .appear(4)
@@ -55,7 +55,7 @@ struct SettingsView: View {
                 Button { showDeleteAccount = true } label: {
                     Text("Delete account")
                         .font(AppFont.body(13))
-                        .foregroundStyle(AppColors.textLow)
+                        .foregroundStyle(AppColors.danger)
                         .frame(maxWidth: .infinity)
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())

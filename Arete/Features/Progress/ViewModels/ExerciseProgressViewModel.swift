@@ -1,6 +1,13 @@
 import Foundation
 import Observation
 
+/// What the chart plots for a weight exercise: top-set weight or its reps.
+enum ExerciseChartMetric: String, CaseIterable, Identifiable {
+    case weight = "Weight"
+    case reps   = "Reps"
+    var id: String { rawValue }
+}
+
 /// Drives one exercise's progress detail: history within the selected time
 /// range, plus the values plotted on the chart (in the user's display unit).
 @MainActor
@@ -9,6 +16,7 @@ final class ExerciseProgressViewModel {
     let userId: UUID
     let exercise: LoggedExercise
     var range: ProgressRange = .threeMonths
+    var metric: ExerciseChartMetric = .weight
     var hasLoaded = false
 
     /// All performances, oldest→newest.
@@ -40,16 +48,22 @@ final class ExerciseProgressViewModel {
 
     var metricLabel: String {
         switch exercise.type {
-        case .weightReps: return "Top set (\(unit.suffix))"
+        case .weightReps: return metric == .weight ? "Top set (\(unit.suffix))" : "Top-set reps"
         case .bodyweight: return "Best reps"
         case .time:       return "Best time (sec)"
         }
     }
 
+    /// Weight exercises can flip the chart between weight and reps.
+    var supportsMetricToggle: Bool { exercise.type == .weightReps }
+
     /// The value plotted for a performance, in the user's display unit.
     func chartValue(_ p: ExercisePerformance) -> Double {
         switch exercise.type {
-        case .weightReps: return WeightUnits.toDisplay(p.topWeightKg ?? 0, unit: unit)
+        case .weightReps:
+            return metric == .weight
+                ? WeightUnits.toDisplay(p.topWeightKg ?? 0, unit: unit)
+                : Double(p.topSetReps ?? 0)
         case .bodyweight: return Double(p.bestReps ?? 0)
         case .time:       return Double(p.bestDurationSeconds ?? 0)
         }

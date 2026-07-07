@@ -60,7 +60,11 @@ struct ExerciseProgressView: View {
     private var chartSection: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack {
-                Kicker(text: vm.metricLabel)
+                if vm.supportsMetricToggle {
+                    metricTabs
+                } else {
+                    Kicker(text: vm.metricLabel)
+                }
                 Spacer()
                 RangeTabs(selection: $vm.range)
             }
@@ -73,6 +77,23 @@ struct ExerciseProgressView: View {
                     .frame(maxWidth: .infinity, minHeight: 160, alignment: .center)
             } else {
                 chart(points)
+            }
+        }
+    }
+
+    /// Weight / Reps toggle, in the same editorial style as RangeTabs.
+    private var metricTabs: some View {
+        HStack(spacing: 14) {
+            ForEach(ExerciseChartMetric.allCases) { metric in
+                Button {
+                    withAnimation(AppMotion.press) { vm.metric = metric }
+                } label: {
+                    Text(metric.rawValue.uppercased())
+                        .font(AppFont.custom(12, vm.metric == metric ? .bold : .medium))
+                        .tracking(1)
+                        .foregroundStyle(vm.metric == metric ? AppColors.textHigh : AppColors.textLow)
+                }
+                .buttonStyle(.plain)
             }
         }
     }

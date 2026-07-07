@@ -174,8 +174,8 @@ struct HomeTabView: View {
 
     private var hero: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Kicker(text: "Training Pulse", color: AppColors.accentSoft)
-            Text(vm.streak > 0 ? "Current\nstreak: \(vm.streak) day\(vm.streak == 1 ? "" : "s")" : "Ready to\ntrain?")
+            Kicker(text: "Arete", color: AppColors.accentSoft)
+            Text("Train\nwith intent.")
                 .font(AppFont.editorial(42))
                 .foregroundStyle(AppColors.textHigh)
                 .displayTracking(42)

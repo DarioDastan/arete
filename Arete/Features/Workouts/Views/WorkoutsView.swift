@@ -14,7 +14,7 @@ struct WorkoutsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 6) {
-                Kicker(text: "System Library")
+                Kicker(text: "Workout Library")
                 Text("Workouts")
                     .font(AppFont.editorial(34))
                     .foregroundStyle(AppColors.textHigh)

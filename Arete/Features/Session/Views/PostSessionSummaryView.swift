@@ -54,7 +54,8 @@ struct PostSessionSummaryView: View {
             Task {
                 guard let item = photoItem,
                       let raw = try? await item.loadTransferable(type: Data.self) else { return }
-                photoData = ImageCompressor.jpegData(from: raw)
+                // Feed photos render at ~230pt; 1200px covers 3x displays.
+                photoData = ImageCompressor.jpegData(from: raw, maxDimension: 1200, quality: 0.75, maxBytes: 600_000)
             }
         }
     }

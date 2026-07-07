@@ -12,10 +12,8 @@ struct AvatarView: View {
             Circle().fill(AppColors.surfaceHigh)
             monogram
             if let urlString, let url = URL(string: urlString) {
-                AsyncImage(url: url) { phase in
-                    if case .success(let image) = phase {
-                        image.resizable().scaledToFill()
-                    }
+                RemoteImage(url: url) { image in
+                    image?.resizable().scaledToFill()
                 }
             }
         }

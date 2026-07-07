@@ -17,6 +17,12 @@ struct ExercisePerformance: Identifiable {
 
     /// The heaviest single set (weightReps only).
     var topWeightKg: Double? { sets.compactMap(\.weightKg).max() }
+
+    /// Reps achieved on the heaviest set (weightReps only).
+    var topSetReps: Int? {
+        sets.filter { $0.weightKg != nil }
+            .max { ($0.weightKg ?? 0) < ($1.weightKg ?? 0) }?.reps
+    }
     var bestReps: Int? { sets.compactMap(\.reps).max() }
     var bestDurationSeconds: Int? { sets.compactMap(\.durationSeconds).max() }
 
@@ -63,6 +69,7 @@ struct ProfileStats {
 
 /// Time window for the per-exercise chart + history.
 enum ProgressRange: String, CaseIterable, Identifiable {
+    case oneWeek    = "1W"
     case fourWeeks  = "4W"
     case threeMonths = "3M"
     case sixMonths  = "6M"
@@ -73,6 +80,7 @@ enum ProgressRange: String, CaseIterable, Identifiable {
     /// Days back from now, or nil for all-time.
     var days: Int? {
         switch self {
+        case .oneWeek:    return 7
         case .fourWeeks:  return 28
         case .threeMonths: return 90
         case .sixMonths:  return 182

@@ -217,11 +217,10 @@ struct FeedPostView: View {
     }
 
     private func photo(_ url: URL) -> some View {
-        AsyncImage(url: url) { phase in
-            switch phase {
-            case .success(let image):
+        RemoteImage(url: url) { image in
+            if let image {
                 image.resizable().scaledToFill()
-            default:
+            } else {
                 Rectangle().fill(AppColors.surface)
             }
         }

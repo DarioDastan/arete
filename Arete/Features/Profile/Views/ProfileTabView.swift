@@ -60,11 +60,6 @@ struct ProfileTabView: View {
                         navRow("Edit profile")
                     }
                     .buttonStyle(PressableButtonStyle())
-                    HairlineRule()
-                    NavigationLink { SettingsView() } label: {
-                        navRow("Settings")
-                    }
-                    .buttonStyle(PressableButtonStyle())
                 }
                 .appear(3)
 
@@ -76,6 +71,16 @@ struct ProfileTabView: View {
         .frame(maxWidth: .infinity, alignment: .topLeading)
         .background(AppColors.bgBase.ignoresSafeArea())
         .condensingHeader("Profile")
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                NavigationLink { SettingsView() } label: {
+                    Image(systemName: "gearshape")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(AppColors.textHigh)
+                }
+                .buttonStyle(PressableButtonStyle())
+            }
+        }
         .task { await vm.load() }
     }
 
