@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Email confirmed - Arete</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <nav>
+    <div class="wrap">
+      <a class="wordmark" href="/">ARETE</a>
+      <div class="links">
+        <a href="support.html">Support</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="confirm-card">
+    <div id="state-success">
+      <h1>You're confirmed.</h1>
+      <hr class="rule">
+      <p>Your email is verified. Head back to the Arete app on your phone and sign in.</p>
+      <p>You can close this page.</p>
+    </div>
+
+    <div id="state-expired" class="hidden">
+      <h1>This link has expired.</h1>
+      <hr class="rule">
+      <p>Confirmation links only work once and for a limited time. Open the Arete app and sign up or sign in again to receive a fresh one.</p>
+      <p>Stuck? Email <a href="mailto:dariodastan124@gmail.com">dariodastan124@gmail.com</a>.</p>
+    </div>
+
+    <div id="state-error" class="hidden">
+      <h1>Something went wrong.</h1>
+      <hr class="rule">
+      <p>We couldn't verify this link. Open the Arete app and try again, or email <a href="mailto:dariodastan124@gmail.com">dariodastan124@gmail.com</a>.</p>
+    </div>
+  </main>
+
+  <script>
+    // Supabase appends failures either as query params or in the URL hash:
+    //   ?error=access_denied&error_code=otp_expired  or  #error=...&error_code=...
+    const params = new URLSearchParams(window.location.search);
+    const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    const errorCode = params.get("error_code") || hash.get("error_code");
+    const error = params.get("error") || hash.get("error");
+
+    if (errorCode === "otp_expired") {
+      document.getElementById("state-success").classList.add("hidden");
+      document.getElementById("state-expired").classList.remove("hidden");
+    } else if (error) {
+      document.getElementById("state-success").classList.add("hidden");
+      document.getElementById("state-error").classList.remove("hidden");
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Arete. Train with intent.</title>
+  <meta name="description" content="Arete is a workout tracker built around one question: did you lift more than last time?">
+  <meta property="og:title" content="Arete. Train with intent.">
+  <meta property="og:description" content="A workout tracker built around progressive overload.">
+  <meta property="og:image" content="https://arete-4-gym.com/img/home.png">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <nav>
+    <div class="wrap">
+      <a class="wordmark" href="/">ARETE</a>
+      <div class="links">
+        <a href="support.html">Support</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="terms.html">Terms</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="wrap">
+      <div>
+        <h1>Train<br>with intent.</h1>
+        <p class="lede">Arete is a workout tracker built around one question: did you lift more than last time?</p>
+        <a class="btn" href="mailto:dariodastan124@gmail.com?subject=Arete%20early%20access">Request early access</a>
+        <p class="store-note">Coming soon to the App Store.</p>
+      </div>
+      <div class="phone reveal">
+        <img src="img/home.png" alt="The Arete home screen: Train with intent, a Stoic quote, and a Start New Session button" width="720" height="1303">
+      </div>
+    </div>
+  </header>
+
+  <section class="feature">
+    <div class="wrap split">
+      <div class="phone sm reveal">
+        <img src="img/progress.png" alt="The Progress tab listing Deadlift, Back Squat and Barbell Bench Press with session history" width="720" height="1303" loading="lazy">
+      </div>
+      <div class="reveal">
+        <h2>Progressive overload, made visible.</h2>
+        <p>Every exercise gets a trend chart of your top set, in weight or reps. After each session, Arete tells you plainly whether you beat your last one.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="feature">
+    <div class="wrap">
+      <div class="reveal">
+        <h2>Log fast. Lift more.</h2>
+        <p class="lede bento-grid-note">Sessions autofill from your last workout, drafts survive interruptions, and your history is private unless you choose to share it.</p>
+      </div>
+      <div class="bento">
+        <div class="cell tall reveal"><img src="img/feed.png" alt="The Arete feed showing a shared session with a photo, likes and a comment" loading="lazy"></div>
+        <div class="cell text-cell reveal">
+          <h3>Private by default</h3>
+          <p>A session only reaches the feed when you post it. Progress always saves for you alone.</p>
+        </div>
+        <div class="cell reveal"><img src="img/profile.png" alt="An Arete profile with training stats and workout templates" loading="lazy"></div>
+        <div class="cell text-cell reveal">
+          <h3>Friends, not followers</h3>
+          <p>Share sessions with people you actually train with. Likes and comments, nothing performative.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="manifesto">
+    <div class="wrap reveal">
+      <h2>Arete is the Greek word for excellence.</h2>
+      <p class="lede">Not a streak to protect. A standard to meet, one session at a time.</p>
+      <a class="btn" href="mailto:dariodastan124@gmail.com?subject=Arete%20early%20access">Request early access</a>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
+      <a href="support.html">Support</a>
+      <span class="copyright">&copy; 2026 Arete &middot; Dario Dastan</span>
+    </div>
+  </footer>
+
+  <script>
+    const items = document.querySelectorAll(".reveal");
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+        });
+      }, { threshold: 0.2 });
+      items.forEach((el) => io.observe(el));
+    } else {
+      items.forEach((el) => el.classList.add("in"));
+    }
+  </script>
+</body>
+</html>
