@@ -14,11 +14,16 @@ struct RemoteImage<Content: View>: View {
     private static var cache: NSCache<NSURL, UIImage> { RemoteImageCache.shared }
 
     var body: some View {
-        content(image.map(Image.init(uiImage:)))
-            .task(id: url) {
-                guard image == nil else { return }
-                await load()
-            }
+        // The ZStack guarantees a view that appears even when `content`
+        // returns nil pre-load (e.g. `image?.resizable()`) — .task never
+        // fires on a nonexistent view, which left avatars stuck unloaded.
+        ZStack {
+            content(image.map(Image.init(uiImage:)))
+        }
+        .task(id: url) {
+            guard image == nil else { return }
+            await load()
+        }
     }
 
     private func load() async {
