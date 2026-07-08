@@ -42,6 +42,7 @@ struct PostSessionSummaryView: View {
             .padding(24)
         }
         .background(AppColors.bgBase.ignoresSafeArea())
+        .condensingHeader(summary.templateName)
         .navigationBarBackButtonHidden(true)
         .safeAreaInset(edge: .bottom) {
             PrimaryButton(title: posted ? "Done" : "Keep private", action: onDone)
