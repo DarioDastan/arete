@@ -12,6 +12,7 @@ struct PaywallView: View {
     @State private var isPurchasing = false
     @State private var isRestoring = false
     @State private var showDeleteAccount = false
+    @State private var showPrivacy = false
 
     enum PlanSlot { case annual, monthly }
 
@@ -197,7 +198,7 @@ struct PaywallView: View {
         HStack(spacing: 18) {
             Button("Sign out") { Task { await auth.signOut() } }
             Button("Delete account") { showDeleteAccount = true }
-            NavigationLink("Privacy") { PrivacyPolicyView() }
+            Button("Privacy") { showPrivacy = true }
         }
         .font(AppFont.caption(12))
         .foregroundStyle(AppColors.textLow)
@@ -205,6 +206,9 @@ struct PaywallView: View {
         .sheet(isPresented: $showDeleteAccount) {
             DeleteAccountSheet()
                 .environment(auth)
+        }
+        .sheet(isPresented: $showPrivacy) {
+            SafariView(url: privacyPolicyURL).ignoresSafeArea()
         }
     }
 

@@ -6,6 +6,7 @@ struct SettingsView: View {
     @Bindable private var units = UnitStore.shared
     @Bindable private var reminders = ReminderStore.shared
     @State private var showDeleteAccount = false
+    @State private var showPrivacy = false
 
     var body: some View {
         ScrollView {
@@ -32,7 +33,7 @@ struct SettingsView: View {
                 .appear(2)
 
                 section("About") {
-                    NavigationLink { PrivacyPolicyView() } label: {
+                    Button { showPrivacy = true } label: {
                         SettingsRow(title: "Privacy policy")
                     }
                     .buttonStyle(PressableButtonStyle())
@@ -72,6 +73,9 @@ struct SettingsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showDeleteAccount) {
             DeleteAccountSheet()
+        }
+        .sheet(isPresented: $showPrivacy) {
+            SafariView(url: privacyPolicyURL).ignoresSafeArea()
         }
     }
 
