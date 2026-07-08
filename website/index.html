@@ -7,9 +7,9 @@
   <meta name="description" content="Arete is a workout tracker built around one question: did you lift more than last time?">
   <meta property="og:title" content="Arete. Train with intent.">
   <meta property="og:description" content="A workout tracker built around progressive overload.">
-  <meta property="og:image" content="https://arete-4-gym.com/img/home.png">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
+  <script>document.documentElement.className += " js";</script>
 </head>
 <body>
 
@@ -17,9 +17,9 @@
     <div class="wrap">
       <a class="wordmark" href="/">ARETE</a>
       <div class="links">
+        <a class="nav-how" href="#how">How it works</a>
+        <a href="about.html">About</a>
         <a href="support.html">Support</a>
-        <a href="privacy.html">Privacy</a>
-        <a href="terms.html">Terms</a>
       </div>
     </div>
   </nav>
@@ -32,40 +32,51 @@
         <a class="btn" href="mailto:dariodastan124@gmail.com?subject=Arete%20early%20access">Request early access</a>
         <p class="store-note">Coming soon to the App Store.</p>
       </div>
-      <div class="phone reveal">
-        <img src="img/home.png" alt="The Arete home screen: Train with intent, a Stoic quote, and a Start New Session button" width="720" height="1303">
+      <div class="hero-mark reveal">
+        <svg class="mark" viewBox="0 0 240 200" fill="none" role="img" aria-label="The Arete ridge mark">
+          <path class="ridge-back" pathLength="1" d="M28 150 L92 74 L128 112 L162 60 L214 150"/>
+          <path class="ridge" pathLength="1" d="M16 164 L84 52 L120 100 L160 34 L226 164"/>
+          <line class="base" x1="16" y1="182" x2="226" y2="182"/>
+        </svg>
       </div>
     </div>
   </header>
 
-  <section class="feature">
-    <div class="wrap split">
-      <div class="phone sm reveal">
-        <img src="img/progress.png" alt="The Progress tab listing Deadlift, Back Squat and Barbell Bench Press with session history" width="720" height="1303" loading="lazy">
-      </div>
-      <div class="reveal">
-        <h2>Progressive overload, made visible.</h2>
-        <p>Every exercise gets a trend chart of your top set, in weight or reps. After each session, Arete tells you plainly whether you beat your last one.</p>
+  <section class="statement">
+    <div class="wrap reveal">
+      <h2>Progress is one thing: more than last time.</h2>
+      <div class="cols">
+        <p>Most tracking apps hand you a wall of numbers and leave the thinking to you. Arete does the opposite. It watches your top set on every exercise and tells you plainly whether you beat your last session, in weight, then reps, then sets.</p>
+        <p>Weight is stored in kilograms and never distorted when you switch units. Your history stays yours. Nothing is shared unless you choose to post it. No ads, no feeds full of strangers, no data sold.</p>
       </div>
     </div>
   </section>
 
-  <section class="feature">
+  <section class="steps" id="how">
     <div class="wrap">
       <div class="reveal">
-        <h2>Log fast. Lift more.</h2>
-        <p class="lede bento-grid-note">Sessions autofill from your last workout, drafts survive interruptions, and your history is private unless you choose to share it.</p>
+        <h2>How it works</h2>
+        <p class="lede">Three steps, from an empty gym floor to a clear answer.</p>
       </div>
-      <div class="bento">
-        <div class="cell tall reveal"><img src="img/feed.png" alt="The Arete feed showing a shared session with a photo, likes and a comment" loading="lazy"></div>
-        <div class="cell text-cell reveal">
-          <h3>Private by default</h3>
-          <p>A session only reaches the feed when you post it. Progress always saves for you alone.</p>
+      <div class="step reveal">
+        <span class="num">1</span>
+        <div>
+          <h3>Build a workout</h3>
+          <p>Pick exercises from a library of over two hundred, or add your own. Group them into a template like Push Day and reorder them however you train.</p>
         </div>
-        <div class="cell reveal"><img src="img/profile.png" alt="An Arete profile with training stats and workout templates" loading="lazy"></div>
-        <div class="cell text-cell reveal">
-          <h3>Friends, not followers</h3>
-          <p>Share sessions with people you actually train with. Likes and comments, nothing performative.</p>
+      </div>
+      <div class="step reveal">
+        <span class="num">2</span>
+        <div>
+          <h3>Log your sets</h3>
+          <p>Start a session and enter each set as you go. Arete fills in last time's numbers so you always know the bar to clear, and your workout survives interruptions.</p>
+        </div>
+      </div>
+      <div class="step reveal">
+        <span class="num">3</span>
+        <div>
+          <h3>See if you beat it</h3>
+          <p>Finish, and Arete tells you exactly which lifts improved. Every exercise gets a trend chart, so progress stops being a feeling and becomes a fact.</p>
         </div>
       </div>
     </div>
@@ -81,9 +92,10 @@
 
   <footer>
     <div class="wrap">
+      <a href="about.html">About</a>
+      <a href="support.html">Support</a>
       <a href="privacy.html">Privacy</a>
       <a href="terms.html">Terms</a>
-      <a href="support.html">Support</a>
       <span class="copyright">&copy; 2026 Arete &middot; Dario Dastan</span>
     </div>
   </footer>

@@ -210,25 +210,140 @@ footer .copyright { margin-left: auto; color: var(--text-low); }
 .confirm-card p { margin-top: 18px; }
 .hidden { display: none; }
 
-/* ---------- Reveal on scroll ---------- */
+/* ---------- Summit mark (the ridge motif, not a screenshot) ---------- */
+
+.hero-mark {
+  justify-self: center;
+  width: 100%;
+  max-width: 380px;
+}
+.mark { display: block; width: 100%; height: auto; }
+.mark .ridge {
+  stroke: var(--text-high);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.mark .ridge-back {
+  stroke: var(--text-high);
+  stroke-opacity: 0.22;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.mark .base { stroke: var(--border); stroke-width: 1.5; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .reveal {
+  .mark .ridge, .mark .ridge-back {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: draw 1400ms var(--ease-out) 120ms forwards;
+  }
+  .mark .ridge-back { animation-delay: 0ms; animation-duration: 1200ms; }
+}
+@keyframes draw { to { stroke-dashoffset: 0; } }
+
+/* ---------- Statement (what the app is) ---------- */
+
+.statement { padding: 104px 0; border-top: 1px solid var(--hairline); }
+.statement .wrap { max-width: 900px; }
+.statement h2 { max-width: 20ch; }
+.statement .cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  margin-top: 36px;
+}
+.statement .cols p { color: var(--text-mid); max-width: 60ch; }
+.statement .cols p + p { margin-top: 0; }
+
+/* ---------- Steps (how to use it) ---------- */
+
+.steps { padding: 104px 0; border-top: 1px solid var(--hairline); }
+.steps h2 { margin-bottom: 8px; }
+.steps .lede { margin-bottom: 56px; }
+.step {
+  display: grid;
+  grid-template-columns: 88px 1fr;
+  gap: 28px;
+  align-items: baseline;
+  padding: 32px 0;
+  border-top: 1px solid var(--hairline);
+}
+.step:last-child { border-bottom: 1px solid var(--hairline); }
+.step .num {
+  font-family: var(--serif);
+  font-size: clamp(40px, 6vw, 64px);
+  font-weight: 700;
+  color: var(--text-high);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.step h3 {
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: 21px;
+  color: var(--text-high);
+  margin-bottom: 8px;
+}
+.step p { color: var(--text-mid); max-width: 56ch; }
+
+/* ---------- About / bio ---------- */
+
+.bio { max-width: 760px; margin: 0 auto; padding: 80px 24px 104px; }
+.bio .mark-inline { width: 128px; margin-bottom: 40px; }
+.bio h1 { font-size: clamp(40px, 6vw, 60px); margin-bottom: 28px; }
+.bio p {
+  font-size: 17px;
+  color: var(--text-mid);
+  max-width: 68ch;
+  margin-bottom: 20px;
+}
+.bio p.lead { font-size: 20px; color: var(--text-high); }
+.bio h2 {
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: 20px;
+  color: var(--text-high);
+  margin: 48px 0 12px;
+}
+.bio .signoff {
+  margin-top: 56px;
+  padding-top: 28px;
+  border-top: 1px solid var(--hairline);
+  font-size: 15px;
+  color: var(--text-low);
+}
+.bio .signoff a { color: var(--accent-soft); }
+
+/* ---------- Reveal on scroll ---------- */
+
+/* Only hide reveal elements when JS is present to un-hide them.
+   Without JS (or if the observer never fires) content stays fully visible. */
+@media (prefers-reduced-motion: no-preference) {
+  .js .reveal {
     opacity: 0;
     transform: translateY(22px);
     transition: opacity 600ms var(--ease-out), transform 600ms var(--ease-out);
   }
-  .reveal.in { opacity: 1; transform: none; }
+  .js .reveal.in { opacity: 1; transform: none; }
 }
 
 /* ---------- Mobile ---------- */
 
 @media (max-width: 820px) {
-  .hero { padding: 56px 0 72px; }
-  .hero .wrap, .split { grid-template-columns: 1fr; gap: 44px; }
+  .hero { padding: 48px 0 64px; }
+  .hero .wrap, .split { grid-template-columns: 1fr; gap: 40px; }
   .bento { grid-template-columns: 1fr; }
   .cell.tall { grid-row: auto; }
   .phone { max-width: 270px; }
   nav .links { gap: 18px; }
   footer .copyright { margin-left: 0; width: 100%; }
+
+  .hero-mark { max-width: 220px; }
+  .nav-how { display: none; }
+  .statement, .steps { padding: 72px 0; }
+  .statement .cols { grid-template-columns: 1fr; gap: 24px; }
+  .step { grid-template-columns: 56px 1fr; gap: 18px; padding: 26px 0; }
+  .step .num { font-size: 40px; }
 }
