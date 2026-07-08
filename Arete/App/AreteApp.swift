@@ -81,6 +81,10 @@ private struct DebugStartScreen: View {
             .tint(AppColors.textHigh)
         case "auth":
             AuthView()
+        case "passwordReset":
+            PasswordResetView(email: "dario@example.com")
+        case "passwordResetCode":
+            PasswordResetView(email: "dario@example.com", startAtCode: true)
         case "friends":
             NavigationStack { FriendsView() }
                 .environment(AuthController())

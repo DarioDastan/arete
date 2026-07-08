@@ -4,6 +4,7 @@ import SwiftUI
 /// Editorial: oversized headline, text-tab mode switch, CTA in the thumb zone.
 struct AuthView: View {
     @State private var vm = AuthFormViewModel()
+    @State private var showingReset = false
 
     var body: some View {
         @Bindable var vm = vm
@@ -29,6 +30,15 @@ struct AuthView: View {
                                    content: vm.mode == .signUp ? .newPassword : .password)
                     }
                     .appear(2)
+
+                    if vm.mode == .signIn {
+                        Button("Forgot password?") { showingReset = true }
+                            .font(AppFont.body(13))
+                            .foregroundStyle(AppColors.textMid)
+                            .buttonStyle(.plain)
+                            .frame(maxWidth: .infinity, alignment: .trailing)
+                            .transition(.opacity)
+                    }
 
                     if vm.mode == .signUp {
                         ageGate
@@ -60,6 +70,10 @@ struct AuthView: View {
             .padding(.top, 12)
             .padding(.bottom, 8)
             .background(.ultraThinMaterial)
+        }
+        .sheet(isPresented: $showingReset) {
+            PasswordResetView(email: vm.email)
+                .preferredColorScheme(.dark)
         }
         .alert("Check your email", isPresented: $vm.confirmationSent) {
             Button("OK", role: .cancel) {}

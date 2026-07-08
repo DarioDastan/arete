@@ -21,11 +21,32 @@ enum AuthService {
         try await auth.signOut()
     }
 
+    /// Emails a 6-digit recovery code (the reset template renders `{{ .Token }}`).
+    static func sendPasswordResetCode(email: String) async throws {
+        try await auth.resetPasswordForEmail(email)
+    }
+
+    /// Verifies the emailed code (this signs the user in), then sets the new
+    /// password on the recovered session.
+    static func resetPassword(email: String, code: String, newPassword: String) async throws {
+        try await auth.verifyOTP(email: email, token: code, type: .recovery)
+        try await auth.update(user: UserAttributes(password: newPassword))
+    }
+
     /// Human-readable message for a surfaced auth error.
     static func friendlyMessage(_ error: Error) -> String {
         let text = "\(error)".lowercased()
         if text.contains("invalid login") || text.contains("credentials") {
             return "Incorrect email or password."
+        }
+        if text.contains("otp") || text.contains("token has expired") {
+            return "That code didn't work. Check it, or request a new one."
+        }
+        if text.contains("rate limit") || text.contains("too many") {
+            return "Too many attempts. Wait a minute, then try again."
+        }
+        if text.contains("should be different") {
+            return "New password must be different from the old one."
         }
         if text.contains("already registered") || text.contains("user already") {
             return "That email already has an account. Try signing in."
