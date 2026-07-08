@@ -94,7 +94,7 @@ struct PasswordResetView: View {
                 .lineSpacing(2)
                 .contentTransition(.opacity)
             Text(vm.step == .requestCode
-                 ? "We'll email you a 6-digit code to set a new one."
+                 ? "We'll email you a code to set a new one."
                  : "We sent a code to \(vm.maskedEmail). It expires in an hour.")
                 .font(AppFont.body(15))
                 .foregroundStyle(AppColors.textMid)
@@ -110,7 +110,7 @@ struct PasswordResetView: View {
                        keyboard: .emailAddress, content: .username)
         case .setPassword:
             VStack(spacing: 12) {
-                AreteField(placeholder: "6-digit code", text: $vm.code,
+                AreteField(placeholder: "Code from the email", text: $vm.code,
                            keyboard: .numberPad, content: .oneTimeCode)
                 AreteField(placeholder: "New password", text: $vm.newPassword,
                            secure: true, content: .newPassword)

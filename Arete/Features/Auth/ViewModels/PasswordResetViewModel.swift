@@ -50,9 +50,11 @@ final class PasswordResetViewModel {
 
     func submitNewPassword() async {
         errorMessage = nil
-        let code = code.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard code.count == 6, code.allSatisfy(\.isNumber) else {
-            errorMessage = "Enter the 6-digit code from the email."
+        // Keep digits only, so a code pasted with spaces still works.
+        // Supabase OTP length is a project setting (this project uses 8).
+        let code = code.filter(\.isNumber)
+        guard (6...10).contains(code.count) else {
+            errorMessage = "Enter the code from the email."
             return
         }
         guard newPassword.count >= 6 else {
