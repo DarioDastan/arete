@@ -5,7 +5,7 @@ import Foundation
 /// Paste the real `appl_` public SDK key once App Store Connect + RevenueCat
 /// are wired up.
 enum SubscriptionConfig {
-    static let revenueCatAPIKey = ""
+    static let revenueCatAPIKey = "appl_OehWEKItIUROXgtBLgFrxDifFCY"
     static let entitlementId = "pro"
 
     static var isEnabled: Bool { !revenueCatAPIKey.isEmpty }
